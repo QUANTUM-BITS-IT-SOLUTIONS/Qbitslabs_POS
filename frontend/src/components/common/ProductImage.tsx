@@ -2,7 +2,7 @@ import { Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // Deterministic pastel tile used as a product image placeholder.
-// Earthy hues matching the Reynav luxury palette.
+// Earthy hues matching the Qbitslabs luxury palette.
 const hues = [145, 35, 25, 80, 160, 45, 170, 30];
 
 export function ProductImage({ name, className }: { name: string; className?: string }) {

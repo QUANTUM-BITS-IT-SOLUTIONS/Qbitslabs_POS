@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { RotateCcw } from 'lucide-react';
 import type { Invoice, InvoiceLine } from '@/shared';

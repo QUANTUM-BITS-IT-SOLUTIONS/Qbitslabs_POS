@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Download,
@@ -319,8 +319,8 @@ export function AnalyticsPage() {
                   <AreaChart data={aovTrend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="aovFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#B1997B" stopOpacity={0.35} />
-                        <stop offset="100%" stopColor="#B1997B" stopOpacity={0.02} />
+                        <stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.35} />
+                        <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.02} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid
@@ -347,7 +347,7 @@ export function AnalyticsPage() {
                     <Area
                       type="monotone"
                       dataKey="aov"
-                      stroke="#B1997B"
+                      stroke="#8B5CF6"
                       strokeWidth={2}
                       fill="url(#aovFill)"
                     />

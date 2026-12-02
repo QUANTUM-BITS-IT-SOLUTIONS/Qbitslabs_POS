@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { Category, Product } from '@/shared';
 import { AlertTriangle, Package, ShoppingCart, XCircle } from 'lucide-react';

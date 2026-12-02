@@ -47,7 +47,7 @@ export function BackupSyncPage() {
         setBackingUp(false);
         toast.success(
           'Demo backup simulated',
-          `Backup timestamp recorded for ${formatDateTime(now)} — no real data was backed up.`,
+          `Backup timestamp recorded for ${formatDateTime(now)} â€” no real data was backed up.`,
         );
       } else {
         setProgress(Math.round(p));
@@ -59,7 +59,7 @@ export function BackupSyncPage() {
     <div className="page-container">
       <PageHeader
         title="Backup & Sync"
-        description="Local backup and cloud sync controls. All actions here are demo simulations — no real files or servers are involved."
+        description="Local backup and cloud sync controls. All actions here are demo simulations â€” no real files or servers are involved."
         actions={<Badge variant="warning">Demo only</Badge>}
       />
 
@@ -82,7 +82,7 @@ export function BackupSyncPage() {
             {backingUp && (
               <div>
                 <div className="mb-1 flex justify-between text-xs text-muted-foreground">
-                  <span>Simulating backup…</span>
+                  <span>Simulating backupâ€¦</span>
                   <span className="tabular-nums">{progress}%</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -95,10 +95,10 @@ export function BackupSyncPage() {
             )}
             <Button onClick={backupNow} disabled={backingUp}>
               <DatabaseBackup className="mr-1.5 h-4 w-4" />
-              {backingUp ? 'Backing up…' : 'Backup Now'}
+              {backingUp ? 'Backing upâ€¦' : 'Backup Now'}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Simulated only — no real database file is created in Phase 1.
+              Simulated only â€” no real database file is created in Phase 1.
             </p>
           </CardContent>
         </Card>
@@ -142,7 +142,7 @@ export function BackupSyncPage() {
               onClick={() =>
                 toast.success(
                   'Schedule saved locally',
-                  `Frequency: ${frequency}, keep ${keepCount} — configuration preview only.`,
+                  `Frequency: ${frequency}, keep ${keepCount} â€” configuration preview only.`,
                 )
               }
             >
@@ -169,10 +169,10 @@ export function BackupSyncPage() {
             </div>
             <div>
               <Label className="mb-1 text-xs">Server URL</Label>
-              <Input disabled placeholder="https://sync.reynav.example" value="" />
+              <Input disabled placeholder="https://sync.qbitslabs.example" value="" />
             </div>
             <p className="text-xs text-muted-foreground">
-              Cloud sync is disabled — it will be enabled in Phase 2 when a backend exists.
+              Cloud sync is disabled â€” it will be enabled in Phase 2 when a backend exists.
             </p>
           </CardContent>
         </Card>
@@ -185,7 +185,7 @@ export function BackupSyncPage() {
             Sync Status
           </CardTitle>
           <CardDescription>
-            Placeholder — real sync status arrives with Phase 2 backend.
+            Placeholder â€” real sync status arrives with Phase 2 backend.
           </CardDescription>
         </CardHeader>
         <CardContent>

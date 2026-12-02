@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { EXPENSE_CATEGORIES, PAYMENT_METHODS } from '@/shared';
 import type { Expense, PaymentMethod } from '@/shared';

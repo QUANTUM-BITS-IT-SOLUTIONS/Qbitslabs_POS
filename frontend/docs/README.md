@@ -1,4 +1,4 @@
-﻿# REYNAV POS — Documentation
+# Qbitslabs POS — Documentation
 
 ## Project docs
 

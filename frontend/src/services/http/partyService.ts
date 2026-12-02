@@ -1,4 +1,4 @@
-﻿import type { Customer, Supplier } from '@/shared';
+import type { Customer, Supplier } from '@/shared';
 import { api, qs } from '@/lib/api';
 import type { CustomerService, PagedResult, SupplierService } from '../interfaces';
 import type { KhataEntry } from '@/shared';

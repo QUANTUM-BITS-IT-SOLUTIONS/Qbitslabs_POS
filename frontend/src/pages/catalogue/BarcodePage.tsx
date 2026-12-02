@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { Product } from '@/shared';
 import { Barcode, ChevronDown, Copy, Download, Printer, RefreshCw } from 'lucide-react';
@@ -56,7 +56,7 @@ function BarcodeBars({ code }: { code: string }) {
         gap: 1,
         padding: 4,
         background: '#fff',
-        border: '1px solid #DCD2C3',
+        border: '1px solid #DDD6FE',
       }}
     >
       {bars.map((bar) => (
@@ -76,7 +76,7 @@ function BarcodeLabel({ id, product, code }: { id: string; product: Product; cod
           padding: 16,
           background: '#fff',
           color: '#111',
-          border: '1px solid #DCD2C3',
+          border: '1px solid #DDD6FE',
           fontFamily: 'system-ui, sans-serif',
         }}
       >

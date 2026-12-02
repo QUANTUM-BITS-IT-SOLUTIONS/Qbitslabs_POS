@@ -9,7 +9,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 const demoUser = {
   id: 'user-1',
   name: 'Aarav Sharma',
-  email: 'aarav@reynav.in',
+  email: 'aarav@qbitslabs.in',
   role: 'Store Manager',
   status: 'active' as const,
   lastLoginAt: new Date().toISOString(),

@@ -1,6 +1,6 @@
-﻿# REYNAV POS — Frontend Conventions (Phase 1)
+# Qbitslabs POS — Frontend Conventions (Phase 1)
 
-You are building pages for REYNAV POS, a web retail POS app (React 19 + TS + Vite + Tailwind 3 + shadcn-style UI + Zustand + TanStack Table + Recharts). ALL data is local mock/demo data — never claim real transactions.
+You are building pages for Qbitslabs POS, a web retail POS app (React 19 + TS + Vite + Tailwind 3 + shadcn-style UI + Zustand + TanStack Table + Recharts). ALL data is local mock/demo data — never claim real transactions.
 
 ## Golden rules
 

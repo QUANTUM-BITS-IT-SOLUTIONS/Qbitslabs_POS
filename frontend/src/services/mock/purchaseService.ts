@@ -1,4 +1,4 @@
-﻿import type { PurchaseOrder, Invoice } from '@/shared';
+import type { PurchaseOrder, Invoice } from '@/shared';
 import {
   purchaseOrders as dbPOs,
   purchaseInvoices as dbPinv,

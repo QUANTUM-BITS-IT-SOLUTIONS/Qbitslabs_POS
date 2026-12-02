@@ -1,4 +1,4 @@
-﻿# API Contracts — REYNAV POS
+# API Contracts — Qbitslabs POS
 
 Base URL: `{API}/api/v1` (Swagger UI: `/api/docs`). All endpoints require `Authorization: Bearer <accessToken>` except `@Public` routes (health, auth login/register/refresh/logout).
 

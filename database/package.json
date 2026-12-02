@@ -1,8 +1,8 @@
 {
-  "name": "@reynav/database",
+  "name": "@qbitslabs/database",
   "version": "0.1.0",
   "private": true,
-  "description": "REYNAV POS database — Prisma schema and migrations (PostgreSQL)",
+  "description": "Qbitslabs POS database â€” Prisma schema and migrations (PostgreSQL)",
   "dependencies": {
     "@prisma/client": "^6.19.3"
   },

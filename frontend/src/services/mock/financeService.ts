@@ -1,4 +1,4 @@
-﻿import type { DayClosing, Expense } from '@/shared';
+import type { DayClosing, Expense } from '@/shared';
 import {
   cashMovements as dbCash,
   dayClosings as dbClosings,

@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { Role, User } from '@/shared';
 import { KeyRound, Plus, ShieldCheck, UserPlus, Users } from 'lucide-react';
@@ -242,7 +242,7 @@ export function UsersPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                placeholder="name@reynav.in"
+                placeholder="name@qbitslabs.in"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">

@@ -1,4 +1,4 @@
-﻿# Environment Setup — REYNAV POS
+# Environment Setup — Qbitslabs POS
 
 ## 1. PostgreSQL (pick one)
 
@@ -21,7 +21,7 @@ PostgreSQL 18 service is running. You need the `postgres` password (set at insta
 ## 2. API environment
 
 ```powershell
-cd "S:\REYNAV POS\Scratch\reynav-pos\backend"
+cd "S:\Qbitslabs POS\Scratch\qbitslabs-pos\backend"
 copy .env.example .env     # then edit .env
 ```
 
@@ -39,7 +39,7 @@ copy .env.example .env     # then edit .env
 ## 3. First-time setup
 
 ```powershell
-cd "S:\REYNAV POS\Scratch\reynav-pos\backend"
+cd "S:\Qbitslabs POS\Scratch\qbitslabs-pos\backend"
 npm install                              # backend deps (incl. prisma CLI)
 copy .env.example .env     # then edit .env
 ```

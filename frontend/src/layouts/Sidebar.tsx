@@ -35,7 +35,7 @@ export function Sidebar() {
   const currentStore = stores.find((s) => s.id === storeId) ?? stores[0];
 
   const content = (
-    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+    <div className="flex h-full flex-col bg-gradient-to-b from-[#1e1b4b]/85 via-[#312e81]/75 to-[#1e3a8a]/85 text-sidebar-foreground backdrop-blur-xl">
       {/* Brand */}
       <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-3">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent">
@@ -43,7 +43,7 @@ export function Sidebar() {
         </div>
         {(!collapsed || mobileOpen) && (
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-sm font-bold tracking-wide text-white">REYNAV POS</p>
+            <p className="truncate text-sm font-bold tracking-wide text-white">Qbitslabs POS</p>
             <p className="truncate text-[10px] uppercase tracking-widest text-sidebar-foreground/60">
               by Qbits
             </p>
@@ -58,7 +58,7 @@ export function Sidebar() {
             <DropdownMenuTrigger asChild>
               <button className="flex w-full items-center justify-between rounded-md border border-sidebar-border bg-white/5 px-2.5 py-1.5 text-xs hover:bg-white/10">
                 <span className="truncate">{currentStore?.name ?? 'Select store'}</span>
-                <span className="text-[10px] text-sidebar-foreground/60">▾</span>
+                <span className="text-[10px] text-sidebar-foreground/60">â–¾</span>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
@@ -68,7 +68,7 @@ export function Sidebar() {
                   onClick={() => {
                     setStoreId(s.id);
                     localStorage.setItem(STORE_KEY, s.id);
-                    toast.success('Store switched', `${s.name} — demo session`);
+                    toast.success('Store switched', `${s.name} â€” demo session`);
                   }}
                 >
                   <span className="flex-1 truncate">{s.name}</span>
@@ -170,7 +170,7 @@ export function Sidebar() {
       >
         <TooltipProvider>{content}</TooltipProvider>
       </aside>
-      {/* Mobile menu button rendered by header via custom event — expose state through DOM class instead */}
+      {/* Mobile menu button rendered by header via custom event â€” expose state through DOM class instead */}
       <MobileMenuButton onClick={() => setMobileOpen((v) => !v)} open={mobileOpen} />
     </>
   );

@@ -1,6 +1,6 @@
-// REYNAV POS — development seed.
+// Qbitslabs POS â€” development seed.
 // Run: npm run prisma:seed (requires DATABASE_URL + migrated schema).
-// Development only — guarded by NODE_ENV !== 'production' unless SEED_ALLOW_PROD=1.
+// Development only â€” guarded by NODE_ENV !== 'production' unless SEED_ALLOW_PROD=1.
 import {
   PrismaClient,
   Prisma,
@@ -73,7 +73,7 @@ const CATEGORIES = [
   'Personal Care',
 ];
 
-const BRANDS = ['Reynav Farms', 'Kashmir Gold', 'Nature Basket', 'Sunny Dryfruits', 'Hill Valley'];
+const BRANDS = ['Qbitslabs Farms', 'Kashmir Gold', 'Nature Basket', 'Sunny Dryfruits', 'Hill Valley'];
 
 const UNITS: { code: string; name: string; kind: UnitKind; isBase: boolean }[] = [
   { code: 'pcs', name: 'Pieces', kind: UnitKind.piece, isBase: true },
@@ -95,12 +95,12 @@ async function main() {
     throw new Error('Refusing to seed in production. Set SEED_ALLOW_PROD=1 to override.');
   }
 
-  // ── Permissions ──────────────────────────────────────────────
+  // â”€â”€ Permissions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   for (const p of PERMISSIONS) {
     await prisma.permission.upsert({ where: { key: p.key }, update: {}, create: p });
   }
 
-  // ── Roles ────────────────────────────────────────────────────
+  // â”€â”€ Roles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const allPerms = await prisma.permission.findMany();
   const roleDefs = [
     { name: 'Admin', isSystem: true, keys: allPerms.map((p) => p.key) },
@@ -158,13 +158,13 @@ async function main() {
     });
   }
 
-  // ── Store / branch / terminal ────────────────────────────────
+  // â”€â”€ Store / branch / terminal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const store = await prisma.store.upsert({
     where: { code: 'MAIN' },
     update: {},
     create: {
       code: 'MAIN',
-      name: 'REYNAV Dry Fruits — Main Store',
+      name: 'Qbitslabs Dry Fruits â€” Main Store',
       address: '12, MG Road, Jaipur, Rajasthan 302001',
       phone: '+91 98765 43210',
       gstin: '08ABCDE1234F1Z5',
@@ -188,8 +188,8 @@ async function main() {
     },
   });
 
-  // ── Admin user ───────────────────────────────────────────────
-  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'admin@reynav.local';
+  // â”€â”€ Admin user â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'admin@qbitslabs.local';
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? 'ChangeMe123!';
   const passwordHash = await bcrypt.hash(adminPassword, 12);
   const admin = await prisma.user.upsert({
@@ -207,7 +207,7 @@ async function main() {
     data: { userId: admin.id, roleId: roles.get('Admin')! },
   });
 
-  // ── Catalogue: units, tax profiles, categories, brands ──────
+  // â”€â”€ Catalogue: units, tax profiles, categories, brands â”€â”€â”€â”€â”€â”€
   const units = new Map<string, string>();
   for (const u of UNITS) {
     const unit = await prisma.unit.upsert({ where: { code: u.code }, update: {}, create: u });
@@ -254,7 +254,7 @@ async function main() {
     brands.set(name, b.id);
   }
 
-  // ── Sample products (dry fruits focus) ───────────────────────
+  // â”€â”€ Sample products (dry fruits focus) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const productSeeds: {
     name: string;
     sku: string;
@@ -304,7 +304,7 @@ async function main() {
       name: 'Roasted Salted Cashews',
       sku: 'CAS-001',
       category: 'Cashews',
-      brand: 'Reynav Farms',
+      brand: 'Qbitslabs Farms',
       purchasePrice: 780,
       sellingPrice: 1050,
       mrp: 1099,
@@ -402,7 +402,7 @@ async function main() {
       name: 'Medjool Dates (Premium)',
       sku: 'DAT-001',
       category: 'Dates',
-      brand: 'Reynav Farms',
+      brand: 'Qbitslabs Farms',
       purchasePrice: 320,
       sellingPrice: 450,
       mrp: 499,
@@ -430,7 +430,7 @@ async function main() {
       name: 'Dry Fruit Mix (500g)',
       sku: 'MIX-001',
       category: 'Dry Fruits Mix',
-      brand: 'Reynav Farms',
+      brand: 'Qbitslabs Farms',
       purchasePrice: 240,
       sellingPrice: 350,
       mrp: 399,
@@ -484,7 +484,7 @@ async function main() {
       name: 'Almond Brittle (500g)',
       sku: 'SWT-001',
       category: 'Candies & Sweets',
-      brand: 'Reynav Farms',
+      brand: 'Qbitslabs Farms',
       purchasePrice: 180,
       sellingPrice: 280,
       gstRate: 12,
@@ -524,7 +524,7 @@ async function main() {
       name: 'Cold-Pressed Mustard Oil (1L)',
       sku: 'OIL-001',
       category: 'Oils & Ghee',
-      brand: 'Reynav Farms',
+      brand: 'Qbitslabs Farms',
       purchasePrice: 220,
       sellingPrice: 320,
       gstRate: 5,
@@ -615,7 +615,7 @@ async function main() {
     });
   }
 
-  // ── Expense categories ───────────────────────────────────────
+  // â”€â”€ Expense categories â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   for (const name of ['Rent', 'Utilities', 'Salaries', 'Transport', 'Packaging', 'Miscellaneous']) {
     await prisma.expenseCategory.upsert({
       where: { name },
@@ -624,7 +624,7 @@ async function main() {
     });
   }
 
-  // ── Application settings ─────────────────────────────────────
+  // â”€â”€ Application settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const settings: { key: string; value: unknown }[] = [
     { key: 'store.profile', value: { name: store.name, code: store.code, gstin: store.gstin } },
     {

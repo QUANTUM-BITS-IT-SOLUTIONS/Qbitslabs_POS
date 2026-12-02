@@ -1,4 +1,4 @@
-﻿# Frontend ↔ Backend Integration
+# Frontend ↔ Backend Integration
 
 ## How the frontend talks to the API
 

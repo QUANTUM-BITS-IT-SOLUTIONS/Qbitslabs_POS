@@ -1,8 +1,8 @@
 {
-  "name": "@reynav/backend",
+  "name": "@qbitslabs/backend",
   "version": "0.1.0",
   "private": true,
-  "description": "REYNAV POS backend — NestJS REST API with Prisma/PostgreSQL",
+  "description": "Qbitslabs POS backend â€” NestJS REST API with Prisma/PostgreSQL",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",

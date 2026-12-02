@@ -1,4 +1,4 @@
-﻿import type { Invoice } from '@/shared';
+import type { Invoice } from '@/shared';
 import {
   invoices as dbInvoices,
   heldBillsSeed,

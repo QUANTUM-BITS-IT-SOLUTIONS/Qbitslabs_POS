@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { Brand, Product } from '@/shared';
 import { MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';

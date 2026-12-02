@@ -1,4 +1,4 @@
-﻿import type { Customer, Invoice, InvoiceLine, PaymentMethod, PaymentSplit, Product } from '@/shared';
+import type { Customer, Invoice, InvoiceLine, PaymentMethod, PaymentSplit, Product } from '@/shared';
 import { create } from 'zustand';
 import { toast } from './uiStore';
 import { services } from '@/services';

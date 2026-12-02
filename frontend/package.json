@@ -1,9 +1,9 @@
 {
-  "name": "@reynav/frontend",
+  "name": "@qbitslabs/frontend",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "REYNAV POS web application (React + Vite)",
+  "description": "Qbitslabs POS web application (React + Vite)",
   "author": "Qbits",
   "scripts": {
     "dev": "vite",

@@ -1,4 +1,4 @@
-﻿# Database Design — REYNAV POS
+# Database Design — Qbitslabs POS
 
 PostgreSQL via Prisma (`database/schema.prisma`). Schema is the single source of truth; migrations are version-controlled SQL under `database/migrations/`.
 

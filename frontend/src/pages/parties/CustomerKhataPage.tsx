@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Printer, Plus } from 'lucide-react';
 import type { Customer, KhataEntry } from '@/shared';
 import { services } from '@/services';

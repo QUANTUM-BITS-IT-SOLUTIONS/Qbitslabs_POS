@@ -4,39 +4,39 @@
 
 @layer base {
   :root {
-    /* Reynav.in-inspired luxury palette */
-    --background: 45 41% 97%; /* Warm Ivory #FAF8F3 */
-    --foreground: 30 57% 6%; /* Espresso Brown #160E06 */
-    --card: 45 55% 98.5%; /* Warm white #FBF9F4 */
-    --card-foreground: 30 57% 6%;
-    --popover: 45 55% 98.5%;
-    --popover-foreground: 30 57% 6%;
-    --primary: 142 69% 10%; /* Deep Forest Green #082B15 */
-    --primary-foreground: 45 41% 96%; /* Ivory */
-    --secondary: 37 34% 88%; /* Champagne Beige #EBE3D6 */
-    --secondary-foreground: 30 57% 10%;
-    --muted: 38 28% 92%; /* Soft beige */
-    --muted-foreground: 34 18% 38%; /* Warm taupe */
-    --accent: 37 30% 90%; /* Champagne hover */
-    --accent-foreground: 30 57% 10%;
-    --destructive: 4 62% 44%; /* Deep warm red */
-    --destructive-foreground: 45 41% 96%;
-    --success: 152 42% 32%; /* Muted forest success */
-    --success-foreground: 45 41% 96%;
-    --warning: 34 38% 45%; /* Antique Bronze #907655 family */
-    --warning-foreground: 45 50% 96%;
-    --info: 205 28% 42%; /* Muted slate blue */
-    --info-foreground: 45 41% 96%;
-    --border: 36 26% 81%; /* Soft Beige #DCD2C3 */
-    --input: 36 22% 74%;
-    --ring: 34 30% 50%; /* Bronze focus ring */
+    /* Qbitslabs purple-blue palette */
+    --background: 252 80% 98%; /* Ice lavender #F4F2FE */
+    --foreground: 244 45% 14%; /* Deep indigo #17134A */
+    --card: 252 70% 99%; /* Frost white #FBFAFF */
+    --card-foreground: 244 45% 14%;
+    --popover: 252 70% 99%;
+    --popover-foreground: 244 45% 14%;
+    --primary: 252 80% 55%; /* Violet-blue #6C4DFF */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 250 55% 93%; /* Lavender mist #E9E4FB */
+    --secondary-foreground: 244 45% 16%;
+    --muted: 250 50% 95%; /* Soft periwinkle */
+    --muted-foreground: 244 20% 42%; /* Muted indigo */
+    --accent: 250 60% 91%; /* Periwinkle hover */
+    --accent-foreground: 244 45% 14%;
+    --destructive: 0 70% 48%; /* Vibrant red */
+    --destructive-foreground: 0 0% 100%;
+    --success: 160 60% 32%; /* Emerald */
+    --success-foreground: 0 0% 100%;
+    --warning: 32 90% 48%; /* Amber */
+    --warning-foreground: 0 0% 100%;
+    --info: 210 90% 52%; /* Sky blue */
+    --info-foreground: 0 0% 100%;
+    --border: 250 35% 86%; /* Periwinkle border */
+    --input: 250 30% 78%;
+    --ring: 252 80% 55%; /* Violet focus ring */
     --radius: 0.5rem;
 
-    --sidebar: 143 62% 9%; /* Deep Forest Green sidebar */
-    --sidebar-foreground: 40 28% 78%; /* Warm sand text */
-    --sidebar-accent: 33 30% 58%; /* Muted Champagne Gold #B1997B */
-    --sidebar-accent-foreground: 30 57% 8%; /* Espresso on gold */
-    --sidebar-border: 140 35% 17%; /* Subtle green border */
+    --sidebar: 244 50% 15%; /* Deep indigo sidebar */
+    --sidebar-foreground: 234 60% 82%; /* Soft periwinkle text */
+    --sidebar-accent: 255 85% 66%; /* Bright violet #8B5CF6 */
+    --sidebar-accent-foreground: 244 50% 10%; /* Deep indigo on violet */
+    --sidebar-border: 244 40% 26%; /* Subtle indigo border */
   }
 
   * {
@@ -50,8 +50,13 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply text-foreground antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    background:
+      radial-gradient(1200px 800px at 85% -10%, rgba(139, 92, 246, 0.28), transparent 60%),
+      radial-gradient(1000px 700px at -10% 110%, rgba(59, 130, 246, 0.25), transparent 60%),
+      linear-gradient(135deg, #eef2ff 0%, #e0e7ff 40%, #dbeafe 75%, #f5f3ff 100%);
+    background-attachment: fixed;
   }
 
   ::-webkit-scrollbar {
@@ -79,5 +84,14 @@
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Frosted-glass surface for cards, panels and overlays */
+  .glass {
+    @apply border-white/50 bg-white/55 shadow-lg shadow-indigo-950/5 backdrop-blur-xl;
+  }
+
+  .glass-strong {
+    @apply border-white/60 bg-white/70 shadow-xl shadow-indigo-950/10 backdrop-blur-2xl;
   }
 }

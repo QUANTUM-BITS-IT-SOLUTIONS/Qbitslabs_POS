@@ -1,4 +1,4 @@
-﻿import type { Product } from '@/shared';
+import type { Product } from '@/shared';
 import { products as dbProducts, uid } from '@/mocks/db';
 import { useDataStore } from '@/stores/dataStore';
 import type { PagedResult, ProductQuery, ProductService } from '../interfaces';

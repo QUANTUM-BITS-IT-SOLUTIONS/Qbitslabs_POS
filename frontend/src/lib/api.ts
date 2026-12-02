@@ -1,4 +1,4 @@
-// Centralized API client for the REYNAV backend.
+// Centralized API client for the Qbitslabs backend.
 // Base URL comes from VITE_API_URL (e.g. http://localhost:3000/api/v1).
 // When unset, HTTP services are disabled and the app falls back to mocks.
 

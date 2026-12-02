@@ -1,4 +1,4 @@
-﻿import type { StockMovement, StockTransfer } from '@/shared';
+import type { StockMovement, StockTransfer } from '@/shared';
 import {
   products,
   stockMovements as dbMovements,

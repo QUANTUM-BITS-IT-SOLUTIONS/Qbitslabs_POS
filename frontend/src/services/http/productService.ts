@@ -1,4 +1,4 @@
-﻿import type { Product } from '@/shared';
+import type { Product } from '@/shared';
 import { api, qs } from '@/lib/api';
 import type { PagedResult, ProductQuery, ProductService } from '../interfaces';
 import { apiProductToDomain } from './mappers';

@@ -1,4 +1,4 @@
-﻿# Implementation Status — Phase 2a
+# Implementation Status — Phase 2a
 
 Date: 2026-11-23 · Scope: backend + DB foundation + frontend API layer.
 

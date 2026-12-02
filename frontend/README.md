@@ -1,4 +1,4 @@
-﻿# REYNAV POS
+# Qbitslabs POS
 
 Premium retail **Point of Sale & Retail Management** web application by **Qbits** —
 dry fruits, chocolates, mithai & gifting store.
@@ -13,7 +13,7 @@ dry fruits, chocolates, mithai & gifting store.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│                        REYNAV POS                               │
+│                        Qbitslabs POS                               │
 │                                                                  │
 │   ┌──────────────────────────────────────────────────────────┐   │
 │   │              React 19 + TypeScript + Vite                │   │
@@ -125,7 +125,7 @@ access + refresh tokens, RBAC roles/permissions.
 ## 5. Repository structure
 
 ```
-reynav-pos/                     # repo root — exactly three standalone projects
+qbitslabs-pos/                     # repo root — exactly three standalone projects
 │
 ├── frontend/                   # @reynav/frontend — this README + all docs
 │   ├── README.md               # ← you are here
@@ -137,7 +137,7 @@ reynav-pos/                     # repo root — exactly three standalone project
 │   │
 │   ├── src/
 │   │   ├── main.tsx            # entry: HashRouter + QueryClient + providers
-│   │   ├── styles/index.css    # Reynav luxury design tokens
+│   │   ├── styles/index.css    # Qbitslabs luxury design tokens
 │   │   ├── shared/             # local domain types + constants (@/shared)
 │   │   ├── app/                # App.tsx routes · navigation.tsx · App.test.tsx
 │   │   ├── layouts/            # AppLayout · Sidebar · Header
@@ -168,7 +168,7 @@ lockfile. `cd` into the folder you need.
 
 ---
 
-## 6. Design system (Reynav luxury theme)
+## 6. Design system (Qbitslabs luxury theme)
 
 | Token             | Hex       | Used for                            |
 | ----------------- | --------- | ----------------------------------- |

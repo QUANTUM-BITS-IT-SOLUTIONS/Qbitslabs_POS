@@ -1,4 +1,4 @@
-﻿# REYNAV POS — Phase 1 Frontend Testing Report
+# Qbitslabs POS — Phase 1 Frontend Testing Report
 
 Date: 2026-11-22 · Scope: project setup, Electron foundation, design system,
 navigation, all screens, interactive demo workflows, mock data/services.
@@ -12,9 +12,9 @@ navigation, all screens, interactive demo workflows, mock data/services.
 | Unit/integration tests | `npm run test` (`vitest run`)        | ✅ 5 files, 24 tests passed                                                         |
 | Production build       | `npm run build` (`vite build`)       | ✅ built in ~24s, 2182 modules, `dist/` ~1.3 MB JS (353 KB gzip)                    |
 | Electron bundle        | `npm run electron:build` (esbuild)   | ✅ `dist-electron/main.cjs` + `preload.cjs`                                         |
-| Electron launch        | `electron .` against prod build      | ✅ window "REYNAV POS" opened, stayed alive                                         |
-| Electron package       | `electron-builder --dir`             | ✅ `release/win-unpacked/REYNAV POS.exe` + app.asar                                 |
-| Windows installer      | `npm run dist` (NSIS)                | ✅ `release/REYNAV POS-Setup-0.1.0.exe` built                                       |
+| Electron launch        | `electron .` against prod build      | ✅ window "Qbitslabs POS" opened, stayed alive                                         |
+| Electron package       | `electron-builder --dir`             | ✅ `release/win-unpacked/Qbitslabs POS.exe` + app.asar                                 |
+| Windows installer      | `npm run dist` (NSIS)                | ✅ `release/Qbitslabs POS-Setup-0.1.0.exe` built                                       |
 | Dev server             | `vite` + browser preview             | ✅ HTTP 200, app renders                                                            |
 
 ## Automated test coverage (`frontend/src`)

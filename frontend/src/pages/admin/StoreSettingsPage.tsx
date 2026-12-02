@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Store } from '@/shared';
 import { GST_RATES } from '@/shared';
 import { Info, Save } from 'lucide-react';

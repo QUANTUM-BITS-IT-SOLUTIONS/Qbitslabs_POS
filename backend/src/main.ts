@@ -28,7 +28,7 @@ async function bootstrap() {
   app.useGlobalInterceptors(new TransformInterceptor());
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('REYNAV POS API')
+    .setTitle('Qbitslabs POS API')
     .setDescription('Retail POS & Retail Management REST API')
     .setVersion('1.0')
     .addBearerAuth()
@@ -39,6 +39,6 @@ async function bootstrap() {
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
   // eslint-disable-next-line no-console
-  console.log(`REYNAV API listening on http://localhost:${port}/api/v1 (docs: /api/docs)`);
+  console.log(`Qbitslabs API listening on http://localhost:${port}/api/v1 (docs: /api/docs)`);
 }
 void bootstrap();

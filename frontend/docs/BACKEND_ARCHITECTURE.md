@@ -1,4 +1,4 @@
-﻿# Backend Architecture — REYNAV POS API
+# Backend Architecture — Qbitslabs POS API
 
 NestJS 11 + Prisma 6 + PostgreSQL. Code lives in `backend` (`@reynav/backend`).
 

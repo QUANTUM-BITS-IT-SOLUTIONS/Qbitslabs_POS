@@ -1,4 +1,4 @@
-﻿import type { Category, Brand } from '@/shared';
+import type { Category, Brand } from '@/shared';
 import { uid, brands as dbBrands, categories as dbCategories } from '@/mocks/db';
 import { useDataStore } from '@/stores/dataStore';
 import type { BrandService, CategoryService } from '../interfaces';

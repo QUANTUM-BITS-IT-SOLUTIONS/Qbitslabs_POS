@@ -1,4 +1,4 @@
-﻿import type { Customer, KhataEntry, Supplier } from '@/shared';
+import type { Customer, KhataEntry, Supplier } from '@/shared';
 import {
   customers as dbCustomers,
   khataEntries as dbKhata,

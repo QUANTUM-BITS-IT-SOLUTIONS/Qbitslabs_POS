@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -393,7 +393,7 @@ function UserMenu() {
 export function Header() {
   const [date] = useState(() => new Date());
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-card/95 px-4 backdrop-blur lg:pl-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/50 bg-white/55 px-4 shadow-sm shadow-indigo-950/5 backdrop-blur-xl lg:pl-6">
       <Breadcrumbs />
       <div className="ml-auto flex items-center gap-1.5">
         <GlobalSearch />

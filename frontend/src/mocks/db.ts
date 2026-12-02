@@ -1,4 +1,4 @@
-﻿// â”€â”€â”€ REYNAV POS mock database â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€â”€ Qbitslabs POS mock database â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // In-memory demonstration data for Phase 1. Everything here is fake sample
 // data used to exercise the frontend; no real persistence exists yet.
 
@@ -47,7 +47,7 @@ export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${+
 export const stores: Store[] = [
   {
     id: 'store-1',
-    name: 'REYNAV Dry Fruits & Chocolates',
+    name: 'Qbitslabs Dry Fruits & Chocolates',
     code: 'RN-VLW-01',
     address: '12, MG Road, Vadodara, Gujarat 390001',
     phone: '+91 98250 12345',
@@ -56,7 +56,7 @@ export const stores: Store[] = [
   },
   {
     id: 'store-2',
-    name: 'REYNAV Gift & Hampers',
+    name: 'Qbitslabs Gift & Hampers',
     code: 'RN-VLW-02',
     address: '45, Alkapuri, Vadodara, Gujarat 390007',
     phone: '+91 98250 67890',
@@ -103,7 +103,7 @@ export const users: User[] = [
   {
     id: 'user-1',
     name: 'Aarav Sharma',
-    email: 'aarav@reynav.in',
+    email: 'aarav@qbitslabs.in',
     role: 'Store Manager',
     status: 'active',
     lastLoginAt: new Date().toISOString(),
@@ -111,7 +111,7 @@ export const users: User[] = [
   {
     id: 'user-2',
     name: 'Priya Patel',
-    email: 'priya@reynav.in',
+    email: 'priya@qbitslabs.in',
     role: 'Cashier',
     status: 'active',
     lastLoginAt: daysAgoISO(0) + 'T09:12:00',
@@ -119,7 +119,7 @@ export const users: User[] = [
   {
     id: 'user-3',
     name: 'Rohan Mehta',
-    email: 'rohan@reynav.in',
+    email: 'rohan@qbitslabs.in',
     role: 'Cashier',
     status: 'active',
     lastLoginAt: daysAgoISO(1) + 'T18:40:00',
@@ -127,7 +127,7 @@ export const users: User[] = [
   {
     id: 'user-4',
     name: 'Sneha Joshi',
-    email: 'sneha@reynav.in',
+    email: 'sneha@qbitslabs.in',
     role: 'Inventory Clerk',
     status: 'active',
     lastLoginAt: daysAgoISO(2) + 'T11:05:00',
@@ -135,7 +135,7 @@ export const users: User[] = [
   {
     id: 'user-5',
     name: 'Vikram Singh',
-    email: 'vikram@reynav.in',
+    email: 'vikram@qbitslabs.in',
     role: 'Accountant',
     status: 'active',
     lastLoginAt: daysAgoISO(0) + 'T08:30:00',
@@ -143,7 +143,7 @@ export const users: User[] = [
   {
     id: 'user-6',
     name: 'Meera Nair',
-    email: 'meera@reynav.in',
+    email: 'meera@qbitslabs.in',
     role: 'Cashier',
     status: 'inactive',
     lastLoginAt: daysAgoISO(20) + 'T17:00:00',

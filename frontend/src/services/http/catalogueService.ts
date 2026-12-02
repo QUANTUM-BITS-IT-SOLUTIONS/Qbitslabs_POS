@@ -1,4 +1,4 @@
-﻿import type { Brand, Category } from '@/shared';
+import type { Brand, Category } from '@/shared';
 import { api, qs } from '@/lib/api';
 import type { BrandService, CategoryService } from '../interfaces';
 import { apiBrandToDomain, apiCategoryToDomain } from './mappers';
