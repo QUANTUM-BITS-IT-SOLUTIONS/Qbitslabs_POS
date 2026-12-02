@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Reynav.in-inspired luxury palette */
+    --background: 45 41% 97%; /* Warm Ivory #FAF8F3 */
+    --foreground: 30 57% 6%; /* Espresso Brown #160E06 */
+    --card: 45 55% 98.5%; /* Warm white #FBF9F4 */
+    --card-foreground: 30 57% 6%;
+    --popover: 45 55% 98.5%;
+    --popover-foreground: 30 57% 6%;
+    --primary: 142 69% 10%; /* Deep Forest Green #082B15 */
+    --primary-foreground: 45 41% 96%; /* Ivory */
+    --secondary: 37 34% 88%; /* Champagne Beige #EBE3D6 */
+    --secondary-foreground: 30 57% 10%;
+    --muted: 38 28% 92%; /* Soft beige */
+    --muted-foreground: 34 18% 38%; /* Warm taupe */
+    --accent: 37 30% 90%; /* Champagne hover */
+    --accent-foreground: 30 57% 10%;
+    --destructive: 4 62% 44%; /* Deep warm red */
+    --destructive-foreground: 45 41% 96%;
+    --success: 152 42% 32%; /* Muted forest success */
+    --success-foreground: 45 41% 96%;
+    --warning: 34 38% 45%; /* Antique Bronze #907655 family */
+    --warning-foreground: 45 50% 96%;
+    --info: 205 28% 42%; /* Muted slate blue */
+    --info-foreground: 45 41% 96%;
+    --border: 36 26% 81%; /* Soft Beige #DCD2C3 */
+    --input: 36 22% 74%;
+    --ring: 34 30% 50%; /* Bronze focus ring */
+    --radius: 0.5rem;
+
+    --sidebar: 143 62% 9%; /* Deep Forest Green sidebar */
+    --sidebar-foreground: 40 28% 78%; /* Warm sand text */
+    --sidebar-accent: 33 30% 58%; /* Muted Champagne Gold #B1997B */
+    --sidebar-accent-foreground: 30 57% 8%; /* Espresso on gold */
+    --sidebar-border: 140 35% 17%; /* Subtle green border */
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-[1600px] px-4 py-6 lg:px-6;
+  }
+
+  .demo-badge {
+    @apply inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
