@@ -1,5 +1,5 @@
-// â”€â”€â”€ Qbitslabs POS domain types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-// Local copy (frontend owns its domain types â€” decoupled from backend in Phase 2).
+// ─── Qbitslabs POS domain types ─────────────────────────────────────────────────
+// Local copy (frontend owns its domain types — decoupled from backend in Phase 2).
 // All data served by mock services is clearly demonstration data.
 
 export type ID = string;

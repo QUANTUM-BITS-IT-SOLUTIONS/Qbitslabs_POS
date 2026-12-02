@@ -128,7 +128,7 @@ export function CashManagementPage() {
                 signed >= 0 ? 'text-success' : 'text-destructive',
               )}
             >
-              {signed >= 0 ? '+' : 'âˆ’'}
+              {signed >= 0 ? '+' : '−'}
               {formatCurrency(Math.abs(signed))}
             </span>
           );
@@ -223,7 +223,7 @@ export function CashManagementPage() {
           label="Expected closing"
           value={formatCurrency(summary.expected)}
           icon={Landmark}
-          hint="Opening + in âˆ’ out (demo)"
+          hint="Opening + in − out (demo)"
         />
       </div>
 
@@ -240,12 +240,12 @@ export function CashManagementPage() {
           <DialogHeader>
             <DialogTitle>Set Opening Cash</DialogTitle>
             <DialogDescription>
-              Set the cash float for {formatDate(date)}. Demo configuration â€” not persisted to a
+              Set the cash float for {formatDate(date)}. Demo configuration — not persisted to a
               real ledger.
             </DialogDescription>
           </DialogHeader>
           <div className="py-2">
-            <Label className="mb-1 text-xs">Opening cash amount (â‚¹)</Label>
+            <Label className="mb-1 text-xs">Opening cash amount (₹)</Label>
             <Input
               type="number"
               min="0"

@@ -74,9 +74,9 @@ function methodLabel(method: string): string {
 }
 
 function compactCurrency(v: number): string {
-  if (Math.abs(v) >= 100000) return `â‚¹${(v / 100000).toFixed(1)}L`;
-  if (Math.abs(v) >= 1000) return `â‚¹${(v / 1000).toFixed(0)}k`;
-  return `â‚¹${v}`;
+  if (Math.abs(v) >= 100000) return `₹${(v / 100000).toFixed(1)}L`;
+  if (Math.abs(v) >= 1000) return `₹${(v / 1000).toFixed(0)}k`;
+  return `₹${v}`;
 }
 
 function trendLabel(date: string): string {
@@ -140,7 +140,7 @@ export function DashboardPage() {
         cell: ({ row }) =>
           row.original.payments.length > 0
             ? row.original.payments.map((p) => methodLabel(p.method)).join(' + ')
-            : 'â€”',
+            : '—',
       },
       {
         accessorKey: 'grandTotal',
@@ -196,7 +196,7 @@ export function DashboardPage() {
         }
       />
 
-      {/* â”€â”€â”€ Metrics â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── Metrics ─────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         <MoneyStat label="Today's sales" value={todaySales} icon={CalendarClock} />
         <MoneyStat label="Total revenue" value={metrics?.totalRevenue ?? 0} icon={TrendingUp} />
@@ -211,7 +211,7 @@ export function DashboardPage() {
           label="Transactions"
           value={formatNumber(metrics?.transactions ?? 0)}
           icon={ShoppingCart}
-          hint={`${formatDate(range.from)} â€“ ${formatDate(range.to)}`}
+          hint={`${formatDate(range.from)} – ${formatDate(range.to)}`}
         />
         <StatCard
           label="Products"
@@ -231,7 +231,7 @@ export function DashboardPage() {
         <MoneyStat label="Inventory value" value={metrics?.inventoryValue ?? 0} icon={Boxes} />
       </div>
 
-      {/* â”€â”€â”€ Sales trend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── Sales trend ─────────────────────────────────────── */}
       <Card className="mt-4">
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Sales trend</CardTitle>
@@ -289,7 +289,7 @@ export function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* â”€â”€â”€ Breakdowns â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── Breakdowns ──────────────────────────────────────── */}
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
@@ -387,7 +387,7 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {/* â”€â”€â”€ Top products + recent transactions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── Top products + recent transactions ──────────────── */}
       <div className="mt-4 grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">

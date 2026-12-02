@@ -126,9 +126,9 @@ export function CustomerKhataPage() {
             <SelectContent>
               {(customers ?? []).map((c) => (
                 <SelectItem key={c.id} value={c.id}>
-                  {c.name} â€” {c.customerCode}
+                  {c.name} — {c.customerCode}
                   {c.outstandingBalance > 0
-                    ? ` Â· owes ${formatCurrency(c.outstandingBalance)}`
+                    ? ` · owes ${formatCurrency(c.outstandingBalance)}`
                     : ''}
                 </SelectItem>
               ))}
@@ -155,9 +155,9 @@ export function CustomerKhataPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base">
-                Khata statement â€” {customer.name}{' '}
+                Khata statement — {customer.name}{' '}
                 <span className="text-sm font-normal text-muted-foreground">
-                  ({customer.customerCode} Â· {customer.phone})
+                  ({customer.customerCode} · {customer.phone})
                 </span>
               </CardTitle>
             </CardHeader>
@@ -227,10 +227,10 @@ export function CustomerKhataPage() {
                             {e.description}
                           </td>
                           <td className="py-2 pr-3 text-right tabular-nums">
-                            {e.type === 'credit' ? formatCurrency(e.amount) : 'â€”'}
+                            {e.type === 'credit' ? formatCurrency(e.amount) : '—'}
                           </td>
                           <td className="py-2 pr-3 text-right tabular-nums">
-                            {e.type === 'payment' ? formatCurrency(e.amount) : 'â€”'}
+                            {e.type === 'payment' ? formatCurrency(e.amount) : '—'}
                           </td>
                           <td className="py-2 text-right font-medium tabular-nums">
                             {formatCurrency(e.running)}
@@ -351,7 +351,7 @@ function KhataEntryDialog({
               id="khata-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Udhaar purchase, cash paymentâ€¦"
+              placeholder="e.g. Udhaar purchase, cash payment…"
             />
           </div>
         </div>

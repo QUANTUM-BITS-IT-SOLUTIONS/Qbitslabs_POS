@@ -224,7 +224,7 @@ export function BrandsPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search brandsâ€¦"
+          placeholder="Search brands…"
           className="w-full sm:w-80"
         />
         <Badge variant="secondary">{filteredBrands.length} brands</Badge>

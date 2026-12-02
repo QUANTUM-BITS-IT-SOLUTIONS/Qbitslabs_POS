@@ -73,7 +73,7 @@ export function CustomerProfilesPage() {
       <SearchInput
         value={search}
         onChange={setSearch}
-        placeholder="Search name, phone or codeâ€¦"
+        placeholder="Search name, phone or code…"
         className="mb-4 w-full sm:w-72"
       />
 
@@ -103,7 +103,7 @@ export function CustomerProfilesPage() {
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{c.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {c.customerCode} Â· {c.phone}
+                      {c.customerCode} · {c.phone}
                     </p>
                   </div>
                   <Badge
@@ -136,7 +136,7 @@ export function CustomerProfilesPage() {
                 </div>
 
                 <p className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                  <QrCode className="h-3 w-3" /> {c.qrIdentifier ?? 'â€”'}
+                  <QrCode className="h-3 w-3" /> {c.qrIdentifier ?? '—'}
                 </p>
               </CardContent>
             </Card>

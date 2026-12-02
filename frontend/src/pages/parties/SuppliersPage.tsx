@@ -142,7 +142,7 @@ export function SuppliersPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search name or phoneâ€¦"
+          placeholder="Search name or phone…"
           className="w-full sm:w-72"
         />
         <Tabs

@@ -152,7 +152,7 @@ export function ProfitReportPage() {
     <div className="page-container">
       <PageHeader
         title="Profit Report"
-        description={`Profitability for ${formatDate(from)} â†’ ${formatDate(to)}. Demo estimates, not accounting figures.`}
+        description={`Profitability for ${formatDate(from)} → ${formatDate(to)}. Demo estimates, not accounting figures.`}
         actions={
           <>
             <DateRangePicker preset={preset} from={from} to={to} onChange={onRange} />
@@ -182,7 +182,7 @@ export function ProfitReportPage() {
                 label="Gross profit"
                 value={formatCurrency(grossProfit)}
                 icon={TrendingUp}
-                hint="Revenue âˆ’ tax âˆ’ cost (demo)"
+                hint="Revenue − tax − cost (demo)"
               />
               <StatCard
                 label="Profit margin"
@@ -212,7 +212,7 @@ export function ProfitReportPage() {
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                     <YAxis
                       tick={{ fontSize: 11 }}
-                      tickFormatter={(v: number) => `â‚¹${(v / 1000).toFixed(0)}k`}
+                      tickFormatter={(v: number) => `₹${(v / 1000).toFixed(0)}k`}
                       width={48}
                     />
                     <Tooltip formatter={(v) => formatCurrency(Number(v))} />

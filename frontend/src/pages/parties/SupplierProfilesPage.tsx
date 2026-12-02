@@ -73,7 +73,7 @@ export function SupplierProfilesPage() {
       <SearchInput
         value={search}
         onChange={setSearch}
-        placeholder="Search name or phoneâ€¦"
+        placeholder="Search name or phone…"
         className="mb-4 w-full sm:w-72"
       />
 
@@ -103,7 +103,7 @@ export function SupplierProfilesPage() {
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{s.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {s.supplierCode} Â· {s.phone}
+                      {s.supplierCode} · {s.phone}
                     </p>
                   </div>
                   <Badge

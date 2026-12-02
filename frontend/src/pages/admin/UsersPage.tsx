@@ -33,7 +33,7 @@ import { formatDateTime } from '@/lib/utils';
 
 export function UsersPage() {
   const dataVersion = useDataVersion();
-  // Local editable copies â€” admin service has no create/update, so mutations
+  // Local editable copies — admin service has no create/update, so mutations
   // are demo-only and live in component state.
   const [users, setUsers] = useState<User[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -119,7 +119,7 @@ export function UsersPage() {
       status: form.status === 'active' ? 'active' : 'inactive',
     };
     setUsers((u) => [...u, user]);
-    toast.success('User saved locally', 'Demo only â€” changes are not persisted to a backend.');
+    toast.success('User saved locally', 'Demo only — changes are not persisted to a backend.');
     setDialogOpen(false);
     setForm({ name: '', email: '', role: roles[0]?.name ?? '', status: 'active' });
   };
@@ -130,14 +130,14 @@ export function UsersPage() {
         x.id === u.id ? { ...x, status: x.status === 'active' ? 'inactive' : 'active' } : x,
       ),
     );
-    toast.info('Status updated locally', 'Demo only â€” not persisted.');
+    toast.info('Status updated locally', 'Demo only — not persisted.');
   };
 
   return (
     <div className="page-container">
       <PageHeader
         title="Users & Roles"
-        description="Manage staff access. Changes here are local demo state only â€” no backend persistence yet."
+        description="Manage staff access. Changes here are local demo state only — no backend persistence yet."
         actions={
           <Button
             size="sm"
@@ -224,7 +224,7 @@ export function UsersPage() {
           <DialogHeader>
             <DialogTitle>Add User</DialogTitle>
             <DialogDescription>
-              Creates a local demo user only â€” nothing is persisted to a backend.
+              Creates a local demo user only — nothing is persisted to a backend.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2">

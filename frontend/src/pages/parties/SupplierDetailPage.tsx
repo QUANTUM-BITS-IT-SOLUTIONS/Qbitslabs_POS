@@ -30,7 +30,7 @@ function Field({ label, value }: { label: string; value?: string }) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{value || 'â€”'}</p>
+      <p className="text-sm font-medium">{value || '—'}</p>
     </div>
   );
 }
@@ -143,10 +143,10 @@ export function SupplierDetailPage() {
 
       <PageHeader
         title={supplier.name}
-        description={`${supplier.supplierCode} Â· ${supplier.phone}`}
+        description={`${supplier.supplierCode} · ${supplier.phone}`}
       />
 
-      {/* â”€â”€ Header card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Header card ──────────────────────────────────────────────────── */}
       <Card className="mb-5">
         <CardContent className="grid gap-6 pt-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
@@ -265,7 +265,7 @@ export function SupplierDetailPage() {
                             }`}
                           >
                             {r.amount < 0
-                              ? `âˆ’${formatCurrency(Math.abs(r.amount))}`
+                              ? `−${formatCurrency(Math.abs(r.amount))}`
                               : formatCurrency(r.amount)}
                           </td>
                           <td className="py-2 text-right">

@@ -109,7 +109,7 @@ export function SalesHistoryPage() {
         header: 'Invoice #',
         cell: ({ row }) => (
           <div className="flex items-center gap-2">
-            <span className="font-medium">{row.original.invoiceNumber || 'â€”'}</span>
+            <span className="font-medium">{row.original.invoiceNumber || '—'}</span>
             {typeBadge(row.original.type)}
           </div>
         ),
@@ -161,7 +161,7 @@ export function SalesHistoryPage() {
               ? row.original.payments
                   .map((p) => `${p.method}${p.amount ? ` ${formatCurrency(p.amount)}` : ''}`)
                   .join(' + ')
-              : 'â€”'}
+              : '—'}
           </span>
         ),
       },
@@ -173,7 +173,7 @@ export function SalesHistoryPage() {
       {
         accessorKey: 'cashierName',
         header: 'Cashier',
-        cell: ({ row }) => row.original.cashierName ?? 'â€”',
+        cell: ({ row }) => row.original.cashierName ?? '—',
       },
     ],
     [],
@@ -206,7 +206,7 @@ export function SalesHistoryPage() {
       const ret = await services.invoices.returnSale(detail.id, lines, returnReason || undefined);
       toast.success(
         'Return processed (demo)',
-        `${ret.invoiceNumber} Â· ${formatCurrency(ret.grandTotal)}`,
+        `${ret.invoiceNumber} · ${formatCurrency(ret.grandTotal)}`,
       );
       setReturnOpen(false);
       setDetail(null);
@@ -230,7 +230,7 @@ export function SalesHistoryPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search invoice # or customerâ€¦"
+          placeholder="Search invoice # or customer…"
           className="w-72"
         />
         <div className="flex items-center gap-2">
@@ -314,8 +314,8 @@ export function SalesHistoryPage() {
                 </DialogTitle>
                 <DialogDescription>
                   {formatDateTime(detail.createdAt)}
-                  {detail.customerName ? ` Â· ${detail.customerName}` : ' Â· Walk-in'}
-                  {detail.cashierName ? ` Â· Cashier: ${detail.cashierName}` : ''}
+                  {detail.customerName ? ` · ${detail.customerName}` : ' · Walk-in'}
+                  {detail.cashierName ? ` · Cashier: ${detail.cashierName}` : ''}
                 </DialogDescription>
               </DialogHeader>
 
@@ -408,7 +408,7 @@ export function SalesHistoryPage() {
       <Dialog open={returnOpen} onOpenChange={setReturnOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Process Return â€” {detail?.invoiceNumber}</DialogTitle>
+            <DialogTitle>Process Return — {detail?.invoiceNumber}</DialogTitle>
             <DialogDescription>
               Select quantities to return. Stock will be restored in the demo dataset.
             </DialogDescription>
@@ -454,7 +454,7 @@ export function SalesHistoryPage() {
               id="return-reason"
               value={returnReason}
               onChange={(e) => setReturnReason(e.target.value)}
-              placeholder="e.g. Damaged item, wrong productâ€¦"
+              placeholder="e.g. Damaged item, wrong product…"
             />
           </div>
           <DialogFooter className="gap-2">

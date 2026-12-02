@@ -208,7 +208,7 @@ export function StockAdjustmentsPage() {
               <SearchInput
                 value={productSearch}
                 onChange={setProductSearch}
-                placeholder="Search productsâ€¦"
+                placeholder="Search products…"
               />
             </div>
             <div>
@@ -224,7 +224,7 @@ export function StockAdjustmentsPage() {
                   <SelectItem value={NONE}>Select product</SelectItem>
                   {productOptions.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name} Â· {p.sku}
+                      {p.name} · {p.sku}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -319,13 +319,13 @@ export function StockAdjustmentsPage() {
                   >
                     {quantityValid
                       ? `${signedQuantity > 0 ? '+' : ''}${formatQty(signedQuantity)}`
-                      : 'â€”'}
+                      : '—'}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">New stock</p>
                   <p className="font-medium tabular-nums">
-                    {previewStock === undefined ? 'â€”' : formatQty(previewStock)}
+                    {previewStock === undefined ? '—' : formatQty(previewStock)}
                   </p>
                 </div>
               </div>
@@ -366,7 +366,7 @@ export function StockAdjustmentsPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{movement.productName}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {formatDateTime(movement.createdAt)} Â· {movement.reason || 'Adjustment'}
+                        {formatDateTime(movement.createdAt)} · {movement.reason || 'Adjustment'}
                       </p>
                     </div>
                     <span

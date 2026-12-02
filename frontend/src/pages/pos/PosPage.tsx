@@ -63,7 +63,7 @@ function stockBadge(p: Product): { label: string; cls: string } {
     return { label: 'Out of stock', cls: 'bg-destructive/10 text-destructive' };
   if (p.stock <= p.minStock)
     return {
-      label: `Low Â· ${formatQty(p.stock)} ${p.unit}`,
+      label: `Low · ${formatQty(p.stock)} ${p.unit}`,
       cls: 'bg-warning/15 text-warning-foreground',
     };
   return { label: `${formatQty(p.stock)} ${p.unit}`, cls: 'bg-success/10 text-success' };
@@ -94,7 +94,7 @@ export function PosPage() {
     resetAfterSale,
   } = usePosStore();
 
-  // â”€â”€ left panel state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── left panel state ──────────────────────────────────────────────
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedTerm, setDebouncedTerm] = useState('');
   const [categoryId, setCategoryId] = useState<string>('all');
@@ -202,7 +202,7 @@ export function PosPage() {
     );
   }, [customers, customerQuery]);
 
-  // â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── helpers ───────────────────────────────────────────────────────
   const tryAddProduct = useCallback(
     (p: Product, qty = 1, weight?: number) => {
       if (p.stock <= 0 || p.status === 'out_of_stock') {
@@ -407,17 +407,17 @@ export function PosPage() {
       <PageHeader
         title="POS Billing"
         description={
-          user?.name ? `Demo checkout screen Â· signed in as ${user.name}` : 'Demo checkout screen'
+          user?.name ? `Demo checkout screen · signed in as ${user.name}` : 'Demo checkout screen'
         }
         actions={
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Badge variant="warning">Demo billing â€” no real transaction</Badge>
+            <Badge variant="warning">Demo billing — no real transaction</Badge>
           </div>
         }
       />
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,40%)]">
-        {/* â”€â”€ LEFT: product area â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── LEFT: product area ─────────────────────────────────── */}
         <div className="flex min-w-0 flex-col gap-3">
           <div className="relative">
             <div className="relative">
@@ -431,7 +431,7 @@ export function PosPage() {
                 }}
                 onKeyDown={handleSearchKeyDown}
                 onFocus={() => setDropdownOpen(true)}
-                placeholder="Search product, SKU or scan barcodeâ€¦"
+                placeholder="Search product, SKU or scan barcode…"
                 className="h-11 pl-9 pr-16 text-base"
                 autoFocus
               />
@@ -466,7 +466,7 @@ export function PosPage() {
                         <p className="truncate text-sm font-medium">{p.name}</p>
                         <p className="truncate text-xs text-muted-foreground">
                           {p.sku}
-                          {p.barcode ? ` Â· ${p.barcode}` : ''}
+                          {p.barcode ? ` · ${p.barcode}` : ''}
                         </p>
                       </div>
                       <span className="text-sm font-semibold tabular-nums">
@@ -559,7 +559,7 @@ export function PosPage() {
                         </span>
                       </div>
                       <p className="text-[10px] text-muted-foreground">
-                        {p.unit} Â· GST {formatQty(p.gstRate)}%
+                        {p.unit} · GST {formatQty(p.gstRate)}%
                       </p>
                     </div>
                   </button>
@@ -569,7 +569,7 @@ export function PosPage() {
           )}
         </div>
 
-        {/* â”€â”€ RIGHT: bill panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ── RIGHT: bill panel ──────────────────────────────────── */}
         <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card xl:sticky xl:top-4 xl:max-h-[calc(100vh-8.5rem)]">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Current Bill</h2>
@@ -594,7 +594,7 @@ export function PosPage() {
                     {customer ? (
                       <span className="truncate">
                         {customer.name}{' '}
-                        <span className="text-muted-foreground">Â· {customer.customerCode}</span>
+                        <span className="text-muted-foreground">· {customer.customerCode}</span>
                       </span>
                     ) : (
                       <span className="text-muted-foreground">Walk-in customer</span>
@@ -621,7 +621,7 @@ export function PosPage() {
                   <Input
                     value={customerQuery}
                     onChange={(e) => setCustomerQuery(e.target.value)}
-                    placeholder="Search customer name / phoneâ€¦"
+                    placeholder="Search customer name / phone…"
                     className="mb-2 h-8"
                     autoFocus
                   />
@@ -697,7 +697,7 @@ export function PosPage() {
                           <p className="truncate text-sm font-medium">{l.productName}</p>
                           <p className="text-xs text-muted-foreground">
                             {formatCurrency(l.unitPrice)} / {l.unit}
-                            {l.gstRate > 0 ? ` Â· GST ${formatQty(l.gstRate)}%` : ''}
+                            {l.gstRate > 0 ? ` · GST ${formatQty(l.gstRate)}%` : ''}
                           </p>
                         </div>
                         <div className="flex items-center gap-1">
@@ -753,7 +753,7 @@ export function PosPage() {
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1">
                           <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                            Disc â‚¹
+                            Disc ₹
                           </span>
                           <LineDiscountInput line={l} onCommit={(v) => setLineDiscount(l.key, v)} />
                         </div>
@@ -772,7 +772,7 @@ export function PosPage() {
             {/* Bill discount */}
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="bill-discount" className="text-xs text-muted-foreground">
-                Bill discount (â‚¹)
+                Bill discount (₹)
               </Label>
               <div className="flex items-center gap-2">
                 <Input
@@ -937,10 +937,10 @@ export function PosPage() {
               loading={completing}
               disabled={!canCheckout}
             >
-              <Banknote className="h-5 w-5" /> Complete Sale Â· {formatCurrency(totals.grandTotal)}
+              <Banknote className="h-5 w-5" /> Complete Sale · {formatCurrency(totals.grandTotal)}
             </Button>
             <p className="pt-1 text-center text-[10px] text-muted-foreground">
-              Demo billing â€” no real transaction is recorded. Enter adds top result Â· Esc clears
+              Demo billing — no real transaction is recorded. Enter adds top result · Esc clears
               search.
             </p>
           </div>
@@ -1006,7 +1006,7 @@ export function PosPage() {
               <CheckCircle2 className="h-5 w-5 text-success" /> Sale completed (demo)
             </DialogTitle>
             <DialogDescription>
-              Invoice {lastInvoice?.invoiceNumber} Â· {formatDateTime(new Date().toISOString())}
+              Invoice {lastInvoice?.invoiceNumber} · {formatDateTime(new Date().toISOString())}
             </DialogDescription>
           </DialogHeader>
           {lastInvoice && (

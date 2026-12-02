@@ -4,14 +4,14 @@ import { PAYMENT_METHODS } from '@/shared';
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const money = (n: number) => `â‚¹${n.toFixed(2)}`;
+const money = (n: number) => `₹${n.toFixed(2)}`;
 
 const methodLabel = (m: string) => PAYMENT_METHODS.find((p) => p.value === m)?.label ?? m;
 
 const qtyText = (qty: number, unit: string) =>
   `${Number.isInteger(qty) ? qty : qty.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')} ${unit}`;
 
-/** Inner HTML for the 80mm receipt body â€” used for both preview and print. */
+/** Inner HTML for the 80mm receipt body — used for both preview and print. */
 export function receiptFragment(inv: Invoice, store?: Store, terminalName?: string): string {
   const lines = inv.lines
     .map(
@@ -59,9 +59,9 @@ export function receiptFragment(inv: Invoice, store?: Store, terminalName?: stri
   <div class="line"></div>
 
   <div class="meta"><span>Bill No: <b>${esc(inv.invoiceNumber)}</b></span><span>${dateStr} ${timeStr}</span></div>
-  <div class="meta"><span>Cashier: <b>${esc(inv.cashierName ?? 'â€”')}</b></span><span>POS: ${esc(terminalName ?? 'POS-01')}</span></div>
+  <div class="meta"><span>Cashier: <b>${esc(inv.cashierName ?? '—')}</b></span><span>POS: ${esc(terminalName ?? 'POS-01')}</span></div>
   <div class="meta"><span>Customer: <b>${esc(inv.customerName ?? 'Walk-in')}</b></span></div>
-  <div class="meta"><span>Payment: <b>${esc(payments || 'â€”')}</b></span></div>
+  <div class="meta"><span>Payment: <b>${esc(payments || '—')}</b></span></div>
 
   <div class="line"></div>
 
@@ -76,7 +76,7 @@ export function receiptFragment(inv: Invoice, store?: Store, terminalName?: stri
 
   <div class="totals">
     <div><span>Subtotal</span><b>${money(inv.subtotal)}</b></div>
-    ${inv.discountTotal > 0 ? `<div><span>Discount</span><b>âˆ’${money(inv.discountTotal)}</b></div>` : ''}
+    ${inv.discountTotal > 0 ? `<div><span>Discount</span><b>−${money(inv.discountTotal)}</b></div>` : ''}
     <div><span>GST</span><b>${money(inv.taxTotal)}</b></div>
     <div class="grand"><span>GRAND TOTAL</span><span>${money(inv.grandTotal)}</span></div>
   </div>

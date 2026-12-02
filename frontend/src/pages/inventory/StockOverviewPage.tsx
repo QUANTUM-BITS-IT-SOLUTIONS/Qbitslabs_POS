@@ -242,7 +242,7 @@ export function StockOverviewPage() {
               setSearch(v);
               setPage(1);
             }}
-            placeholder="Product or SKUâ€¦"
+            placeholder="Product or SKU…"
             className="w-72"
           />
         </div>

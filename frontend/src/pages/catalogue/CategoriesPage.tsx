@@ -137,7 +137,7 @@ export function CategoriesPage() {
             className="block max-w-[320px] truncate text-muted-foreground"
             title={row.original.description}
           >
-            {row.original.description || 'â€”'}
+            {row.original.description || '—'}
           </span>
         ),
       },
@@ -145,7 +145,7 @@ export function CategoriesPage() {
         accessorKey: 'parentId',
         header: 'Parent',
         cell: ({ row }) =>
-          row.original.parentId ? (categoryMap.get(row.original.parentId) ?? 'â€”') : 'â€”',
+          row.original.parentId ? (categoryMap.get(row.original.parentId) ?? '—') : '—',
       },
       {
         id: 'productCount',
@@ -273,7 +273,7 @@ export function CategoriesPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search categoriesâ€¦"
+          placeholder="Search categories…"
           className="w-full sm:w-80"
         />
         <Badge variant="secondary">{filteredCategories.length} categories</Badge>

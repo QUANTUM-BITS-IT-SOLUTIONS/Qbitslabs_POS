@@ -22,13 +22,13 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Staff chips need the users endpoint, which requires auth â€” demo mode only.
+    // Staff chips need the users endpoint, which requires auth — demo mode only.
     if (!API_ENABLED) void services.admin.users().then(setUsers);
   }, []);
 
   const signIn = (u: User) => {
     setUser(u);
-    toast.success('Welcome back', `${u.name} Â· ${u.role}`);
+    toast.success('Welcome back', `${u.name} · ${u.role}`);
     navigate('/', { replace: true });
   };
 
@@ -67,11 +67,11 @@ export function LoginPage() {
               billed beautifully.
             </h1>
             <p className="mt-3 text-sm text-white/70">
-              Billing, inventory and customer records â€” all in one calm, fast counter
+              Billing, inventory and customer records — all in one calm, fast counter
               experience.
             </p>
           </div>
-          <p className="text-xs text-white/50">Demo build Â· local data only</p>
+          <p className="text-xs text-white/50">Demo build · local data only</p>
         </div>
 
         {/* Sign-in card */}
@@ -111,7 +111,7 @@ export function LoginPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                    placeholder="••••••••"
                     className="pl-9"
                     autoComplete="current-password"
                   />
@@ -127,7 +127,7 @@ export function LoginPage() {
             {!API_ENABLED && (
               <div className="mt-5">
                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Demo staff â€” tap to autofill
+                  Demo staff — tap to autofill
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {users.slice(0, 6).map((u) => (
@@ -141,12 +141,12 @@ export function LoginPage() {
                       }}
                       className="rounded-full border px-2.5 py-1 text-xs transition-colors hover:border-primary hover:bg-accent"
                     >
-                      {u.name.split(' ')[0]} Â· {u.role}
+                      {u.name.split(' ')[0]} · {u.role}
                     </button>
                   ))}
                 </div>
                 <Badge variant="secondary" className="mt-3">
-                  Demo build â€” any password â‰¥ 4 characters works
+                  Demo build — any password ≥ 4 characters works
                 </Badge>
               </div>
             )}

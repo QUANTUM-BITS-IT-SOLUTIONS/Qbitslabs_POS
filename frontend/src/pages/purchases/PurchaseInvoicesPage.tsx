@@ -39,7 +39,7 @@ function StatusBadge({ status }: { status: string }) {
 
 function paymentTerms(inv: Invoice): string {
   const methods = inv.payments.map((p) => p.method);
-  if (methods.length === 0) return 'â€”';
+  if (methods.length === 0) return '—';
   const labels: Record<string, string> = {
     cash: 'Cash',
     card: 'Card',
@@ -113,7 +113,7 @@ export function PurchaseInvoicesPage() {
           <span className="font-medium">
             {row.original.supplierId
               ? (supplierNames.get(row.original.supplierId) ?? 'Unknown supplier')
-              : 'â€”'}
+              : '—'}
           </span>
         ),
       },
@@ -191,7 +191,7 @@ export function PurchaseInvoicesPage() {
         getRowId={(r) => r.id}
       />
 
-      {/* â”€â”€ Invoice detail dialog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Invoice detail dialog ────────────────────────────────────────── */}
       <Dialog open={selected !== null} onOpenChange={(o) => !o && setSelected(null)}>
         <DialogContent className="max-w-3xl">
           {selected && (
@@ -205,8 +205,8 @@ export function PurchaseInvoicesPage() {
                   Supplier:{' '}
                   {selected.supplierId
                     ? (supplierNames.get(selected.supplierId) ?? 'Unknown supplier')
-                    : 'â€”'}{' '}
-                  Â· {formatDateTime(selected.createdAt)} Â· Terms: {paymentTerms(selected)}
+                    : '—'}{' '}
+                  · {formatDateTime(selected.createdAt)} · Terms: {paymentTerms(selected)}
                 </DialogDescription>
               </DialogHeader>
 
@@ -272,7 +272,7 @@ export function PurchaseInvoicesPage() {
         </DialogContent>
       </Dialog>
 
-      {/* â”€â”€ Purchase return dialog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Purchase return dialog ───────────────────────────────────────── */}
       <PurchaseReturnDialog
         invoice={returnOpen ? selected : null}
         open={returnOpen}

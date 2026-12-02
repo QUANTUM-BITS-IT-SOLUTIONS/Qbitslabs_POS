@@ -72,9 +72,9 @@ function methodLabel(method: string): string {
 }
 
 function compactCurrency(v: number): string {
-  if (Math.abs(v) >= 100000) return `â‚¹${(v / 100000).toFixed(1)}L`;
-  if (Math.abs(v) >= 1000) return `â‚¹${(v / 1000).toFixed(0)}k`;
-  return `â‚¹${v}`;
+  if (Math.abs(v) >= 100000) return `₹${(v / 100000).toFixed(1)}L`;
+  if (Math.abs(v) >= 1000) return `₹${(v / 1000).toFixed(0)}k`;
+  return `₹${v}`;
 }
 
 function trendLabel(date: string): string {
@@ -161,7 +161,7 @@ export function AnalyticsPage() {
         }
       />
 
-      {/* â”€â”€â”€ Metrics â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── Metrics ─────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         <MoneyStat label="Total revenue" value={metrics?.totalRevenue ?? 0} icon={TrendingUp} />
         <StatCard
@@ -177,9 +177,9 @@ export function AnalyticsPage() {
         />
         <StatCard
           label="Profit margin"
-          value={profit ? `${profit.margin.toFixed(1)}%` : 'â€”'}
+          value={profit ? `${profit.margin.toFixed(1)}%` : '—'}
           icon={Percent}
-          hint={`${formatDate(range.from)} â€“ ${formatDate(range.to)}`}
+          hint={`${formatDate(range.from)} – ${formatDate(range.to)}`}
         />
         <MoneyStat label="Total expenses" value={metrics?.totalExpenses ?? 0} icon={Wallet} />
         <StatCard
@@ -194,7 +194,7 @@ export function AnalyticsPage() {
         />
       </div>
 
-      {/* â”€â”€â”€ Sales trend + orders per day â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── Sales trend + orders per day ────────────────────── */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
@@ -299,7 +299,7 @@ export function AnalyticsPage() {
         </Card>
       </div>
 
-      {/* â”€â”€â”€ AOV trend + payment donut â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── AOV trend + payment donut ───────────────────────── */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
@@ -404,7 +404,7 @@ export function AnalyticsPage() {
         </Card>
       </div>
 
-      {/* â”€â”€â”€ Category sales + profit by category â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── Category sales + profit by category ─────────────── */}
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
@@ -496,7 +496,7 @@ export function AnalyticsPage() {
         </Card>
       </div>
 
-      {/* â”€â”€â”€ Top 10 products â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ─── Top 10 products ─────────────────────────────────── */}
       <Card className="mt-4">
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Top 10 products</CardTitle>
@@ -524,7 +524,7 @@ export function AnalyticsPage() {
                     <div className="mb-1 flex items-center justify-between gap-2 text-sm">
                       <span className="truncate font-medium">{p.name}</span>
                       <span className="shrink-0 tabular-nums text-muted-foreground">
-                        {formatCurrency(p.revenue)} Â· {formatNumber(p.quantity)} sold
+                        {formatCurrency(p.revenue)} · {formatNumber(p.quantity)} sold
                       </span>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-muted">

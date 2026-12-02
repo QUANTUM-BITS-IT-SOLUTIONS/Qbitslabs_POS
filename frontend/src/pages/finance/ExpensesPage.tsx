@@ -233,9 +233,9 @@ export function ExpensesPage() {
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard
           label="Total this month (demo)"
-          value={monthTotal === null ? 'â€”' : formatCurrency(monthTotal)}
+          value={monthTotal === null ? '—' : formatCurrency(monthTotal)}
           icon={Wallet}
-          hint="Sum of first page â€” demo approximation"
+          hint="Sum of first page — demo approximation"
         />
         <StatCard label="Filtered records" value={total} hint="Matching current filters" />
         <StatCard
@@ -357,7 +357,7 @@ export function ExpensesPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="mb-1 text-xs">Amount (â‚¹)</Label>
+                <Label className="mb-1 text-xs">Amount (₹)</Label>
                 <Input
                   type="number"
                   min="0"

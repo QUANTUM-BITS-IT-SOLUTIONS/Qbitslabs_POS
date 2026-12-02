@@ -147,7 +147,7 @@ export function DayClosingPage() {
       {
         accessorKey: 'closedBy',
         header: 'Closed By',
-        cell: ({ row }) => row.original.closedBy ?? 'â€”',
+        cell: ({ row }) => row.original.closedBy ?? '—',
       },
       {
         accessorKey: 'closedAt',
@@ -162,7 +162,7 @@ export function DayClosingPage() {
     <div className="page-container">
       <PageHeader
         title="Day Closing"
-        description="End-of-day cash reconciliation. Demo data â€” figures are not real accounting records."
+        description="End-of-day cash reconciliation. Demo data — figures are not real accounting records."
       />
 
       <div className="mb-4 flex items-end gap-3">
@@ -188,7 +188,7 @@ export function DayClosingPage() {
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <CalendarCheck className="h-5 w-5 text-primary" />
-              Day summary â€” {formatDate(closing.date)}
+              Day summary — {formatDate(closing.date)}
             </CardTitle>
             {statusBadge(closing.status)}
           </CardHeader>
@@ -208,7 +208,7 @@ export function DayClosingPage() {
               <div className="rounded-lg border bg-muted/30 p-4 text-sm">
                 <p>
                   This day was closed by{' '}
-                  <span className="font-medium">{closing.closedBy ?? 'â€”'}</span> on{' '}
+                  <span className="font-medium">{closing.closedBy ?? '—'}</span> on{' '}
                   {formatDateTime(closing.closedAt)}.
                 </p>
                 <p className="mt-1 text-muted-foreground">
@@ -216,7 +216,7 @@ export function DayClosingPage() {
                   <span className="font-medium tabular-nums">
                     {formatCurrency(closing.actualCash)}
                   </span>{' '}
-                  Â· Difference:{' '}
+                  · Difference:{' '}
                   <span
                     className={cn(
                       'font-medium tabular-nums',
@@ -236,7 +236,7 @@ export function DayClosingPage() {
               <div className="rounded-lg border p-4">
                 <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                   <div>
-                    <Label className="mb-1 text-xs">Actual cash counted (â‚¹)</Label>
+                    <Label className="mb-1 text-xs">Actual cash counted (₹)</Label>
                     <Input
                       type="number"
                       min="0"
@@ -269,7 +269,7 @@ export function DayClosingPage() {
                     </span>
                     <span className="ml-2 text-xs text-muted-foreground">
                       {difference === 0
-                        ? 'â€” cash matches exactly'
+                        ? '— cash matches exactly'
                         : difference > 0
                           ? '(overage)'
                           : '(shortage)'}
@@ -296,7 +296,7 @@ export function DayClosingPage() {
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Close this day?"
-        description={`This will record actual cash of ${hasActual ? formatCurrency(actual) : 'â€”'} against expected ${formatCurrency(closing?.expectedCash ?? 0)} for ${closing ? formatDate(closing.date) : date}. This is a demo action.`}
+        description={`This will record actual cash of ${hasActual ? formatCurrency(actual) : '—'} against expected ${formatCurrency(closing?.expectedCash ?? 0)} for ${closing ? formatDate(closing.date) : date}. This is a demo action.`}
         confirmLabel="Close Day"
         loading={isClosing}
         onConfirm={doClose}

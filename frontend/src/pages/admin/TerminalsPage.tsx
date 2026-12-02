@@ -134,7 +134,7 @@ export function TerminalsPage() {
       status: 'offline',
     };
     setTerminals((list) => [...list, t]);
-    toast.success('Terminal saved locally', 'Demo only â€” no backend persistence.');
+    toast.success('Terminal saved locally', 'Demo only — no backend persistence.');
     setDialogOpen(false);
     setForm({ name: '', code: '', storeId: stores[0]?.id ?? '' });
   };
@@ -143,7 +143,7 @@ export function TerminalsPage() {
     <div className="page-container">
       <PageHeader
         title="Terminals"
-        description="POS terminals and their connectivity status. Demo data â€” changes are local only."
+        description="POS terminals and their connectivity status. Demo data — changes are local only."
         actions={
           <Button
             size="sm"
@@ -197,7 +197,7 @@ export function TerminalsPage() {
           <DialogHeader>
             <DialogTitle>Add Terminal</DialogTitle>
             <DialogDescription>
-              Registers a local demo terminal â€” not persisted to a backend.
+              Registers a local demo terminal — not persisted to a backend.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2">

@@ -19,7 +19,7 @@ import type {
   User,
 } from '@/shared';
 
-// â”€â”€â”€ Service interfaces â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Service interfaces ──────────────────────────────────────────────────────
 // UI components depend ONLY on these interfaces. Mock implementations live in
 // src/services/mock/ and can be swapped for HTTP-backed implementations in
 // Phase 2 without touching UI code.

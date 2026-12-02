@@ -58,7 +58,7 @@ export function Sidebar() {
             <DropdownMenuTrigger asChild>
               <button className="flex w-full items-center justify-between rounded-md border border-sidebar-border bg-white/5 px-2.5 py-1.5 text-xs hover:bg-white/10">
                 <span className="truncate">{currentStore?.name ?? 'Select store'}</span>
-                <span className="text-[10px] text-sidebar-foreground/60">â–¾</span>
+                <span className="text-[10px] text-sidebar-foreground/60">▾</span>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
@@ -68,7 +68,7 @@ export function Sidebar() {
                   onClick={() => {
                     setStoreId(s.id);
                     localStorage.setItem(STORE_KEY, s.id);
-                    toast.success('Store switched', `${s.name} â€” demo session`);
+                    toast.success('Store switched', `${s.name} — demo session`);
                   }}
                 >
                   <span className="flex-1 truncate">{s.name}</span>
@@ -170,7 +170,7 @@ export function Sidebar() {
       >
         <TooltipProvider>{content}</TooltipProvider>
       </aside>
-      {/* Mobile menu button rendered by header via custom event â€” expose state through DOM class instead */}
+      {/* Mobile menu button rendered by header via custom event — expose state through DOM class instead */}
       <MobileMenuButton onClick={() => setMobileOpen((v) => !v)} open={mobileOpen} />
     </>
   );

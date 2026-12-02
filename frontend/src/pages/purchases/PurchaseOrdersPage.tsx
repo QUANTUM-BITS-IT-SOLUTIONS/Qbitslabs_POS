@@ -218,7 +218,7 @@ export function PurchaseOrdersPage() {
         getRowId={(r) => r.id}
       />
 
-      {/* â”€â”€ PO detail dialog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── PO detail dialog ─────────────────────────────────────────────── */}
       <Dialog open={selected !== null} onOpenChange={(o) => !o && setSelected(null)}>
         <DialogContent className="max-w-3xl">
           {selected && (
@@ -229,8 +229,8 @@ export function PurchaseOrdersPage() {
                   <StatusBadge status={selected.status} />
                 </DialogTitle>
                 <DialogDescription>
-                  Supplier: {selected.supplierName} Â· Created {formatDateTime(selected.createdAt)}
-                  {selected.expectedAt ? ` Â· Expected ${formatDate(selected.expectedAt)}` : ''}
+                  Supplier: {selected.supplierName} · Created {formatDateTime(selected.createdAt)}
+                  {selected.expectedAt ? ` · Expected ${formatDate(selected.expectedAt)}` : ''}
                 </DialogDescription>
               </DialogHeader>
 
@@ -304,7 +304,7 @@ export function PurchaseOrdersPage() {
         </DialogContent>
       </Dialog>
 
-      {/* â”€â”€ New PO dialog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── New PO dialog ────────────────────────────────────────────────── */}
       <NewPurchaseOrderDialog
         open={newOpen}
         onOpenChange={setNewOpen}
@@ -480,7 +480,7 @@ function NewPurchaseOrderDialog({
                     <SelectContent>
                       {products.map((p) => (
                         <SelectItem key={p.id} value={p.id}>
-                          {p.name} â€” {formatCurrency(p.purchasePrice)}
+                          {p.name} — {formatCurrency(p.purchasePrice)}
                         </SelectItem>
                       ))}
                     </SelectContent>

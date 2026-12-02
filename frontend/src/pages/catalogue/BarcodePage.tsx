@@ -220,7 +220,7 @@ export function BarcodePage() {
         accessorKey: 'barcode',
         header: 'Barcode',
         cell: ({ row }) => (
-          <span className="font-mono text-xs">{row.original.barcode ?? 'â€”'}</span>
+          <span className="font-mono text-xs">{row.original.barcode ?? '—'}</span>
         ),
       },
       {
@@ -290,7 +290,7 @@ export function BarcodePage() {
             setSearch(v);
             setPage(1);
           }}
-          placeholder="Search product, SKU or barcodeâ€¦"
+          placeholder="Search product, SKU or barcode…"
           className="w-full sm:w-96"
         />
         <Badge variant="secondary">{filteredProducts.length} products</Badge>

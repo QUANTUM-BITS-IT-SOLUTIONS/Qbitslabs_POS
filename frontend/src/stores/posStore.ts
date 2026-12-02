@@ -17,14 +17,14 @@ export interface CartLine {
   quantity: number; // pieces/units
   weight?: number; // kg for weight-based items (qty already reflects weight)
   stock: number;
-  discount: number; // â‚¹ off this line
+  discount: number; // ₹ off this line
   image?: string;
 }
 
 interface PosState {
   lines: CartLine[];
   customer: Customer | null;
-  billDiscount: number; // â‚¹ off invoice
+  billDiscount: number; // ₹ off invoice
   paymentMethod: PaymentMethod;
   splits: PaymentSplit[];
   lastInvoice: Invoice | null;
@@ -196,7 +196,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     set({
       lastInvoice: inv,
     });
-    toast.success('Demo sale completed', `${inv.invoiceNumber} Â· ${totals.grandTotal.toFixed(2)}`);
+    toast.success('Demo sale completed', `${inv.invoiceNumber} · ${totals.grandTotal.toFixed(2)}`);
     get().resetAfterSale();
     return true;
   },

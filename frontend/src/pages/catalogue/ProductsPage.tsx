@@ -218,7 +218,7 @@ export function ProductsPage() {
         accessorKey: 'barcode',
         header: 'Barcode',
         cell: ({ row }) => (
-          <span className="font-mono text-xs">{row.original.barcode ?? 'â€”'}</span>
+          <span className="font-mono text-xs">{row.original.barcode ?? '—'}</span>
         ),
       },
       {
@@ -230,7 +230,7 @@ export function ProductsPage() {
         accessorKey: 'brandId',
         header: 'Brand',
         cell: ({ row }) =>
-          row.original.brandId ? (brandMap.get(row.original.brandId) ?? 'â€”') : 'â€”',
+          row.original.brandId ? (brandMap.get(row.original.brandId) ?? '—') : '—',
       },
       {
         accessorKey: 'purchasePrice',
@@ -430,7 +430,7 @@ export function ProductsPage() {
             setSearch(v);
             setPage(1);
           }}
-          placeholder="Search name, SKU or barcodeâ€¦"
+          placeholder="Search name, SKU or barcode…"
           className="w-full sm:w-72"
         />
         <Select
@@ -601,7 +601,7 @@ export function ProductsPage() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="purchase-price">Purchase price (â‚¹)</Label>
+              <Label htmlFor="purchase-price">Purchase price (₹)</Label>
               <Input
                 id="purchase-price"
                 className="mt-1"
@@ -616,7 +616,7 @@ export function ProductsPage() {
               )}
             </div>
             <div>
-              <Label htmlFor="selling-price">Selling price (â‚¹)</Label>
+              <Label htmlFor="selling-price">Selling price (₹)</Label>
               <Input
                 id="selling-price"
                 className="mt-1"
@@ -631,7 +631,7 @@ export function ProductsPage() {
               )}
             </div>
             <div>
-              <Label htmlFor="mrp">MRP (â‚¹)</Label>
+              <Label htmlFor="mrp">MRP (₹)</Label>
               <Input
                 id="mrp"
                 className="mt-1"
@@ -668,7 +668,7 @@ export function ProductsPage() {
                 className="mt-1"
                 value={form.unit}
                 onChange={(e) => setForm((f) => ({ ...f, unit: e.target.value }))}
-                placeholder="pcs, kg, Lâ€¦"
+                placeholder="pcs, kg, L…"
               />
             </div>
             <div>
@@ -768,18 +768,18 @@ export function ProductsPage() {
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Barcode</span>
-                    <span className="font-mono">{detailsProduct.barcode ?? 'â€”'}</span>
+                    <span className="font-mono">{detailsProduct.barcode ?? '—'}</span>
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Category</span>
-                    <span>{categoryMap.get(detailsProduct.categoryId) ?? 'â€”'}</span>
+                    <span>{categoryMap.get(detailsProduct.categoryId) ?? '—'}</span>
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Brand</span>
                     <span>
                       {detailsProduct.brandId
-                        ? (brandMap.get(detailsProduct.brandId) ?? 'â€”')
-                        : 'â€”'}
+                        ? (brandMap.get(detailsProduct.brandId) ?? '—')
+                        : '—'}
                     </span>
                   </div>
                   <div className="flex justify-between gap-4">
@@ -791,12 +791,12 @@ export function ProductsPage() {
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Unit / pack</span>
                     <span>
-                      {detailsProduct.unit} Â· {detailsProduct.packType}
+                      {detailsProduct.unit} · {detailsProduct.packType}
                     </span>
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">HSN</span>
-                    <span className="font-mono">{detailsProduct.hsnCode ?? 'â€”'}</span>
+                    <span className="font-mono">{detailsProduct.hsnCode ?? '—'}</span>
                   </div>
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Status</span>

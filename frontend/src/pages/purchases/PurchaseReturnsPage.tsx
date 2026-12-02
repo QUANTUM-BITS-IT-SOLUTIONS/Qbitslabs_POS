@@ -73,7 +73,7 @@ export function PurchaseReturnsPage() {
           <span className="font-medium">
             {row.original.supplierId
               ? (supplierNames.get(row.original.supplierId) ?? 'Unknown supplier')
-              : 'â€”'}
+              : '—'}
           </span>
         ),
       },
@@ -143,8 +143,8 @@ export function PurchaseReturnsPage() {
                   Supplier:{' '}
                   {selected.supplierId
                     ? (supplierNames.get(selected.supplierId) ?? 'Unknown supplier')
-                    : 'â€”'}{' '}
-                  Â· {formatDateTime(selected.createdAt)}
+                    : '—'}{' '}
+                  · {formatDateTime(selected.createdAt)}
                 </DialogDescription>
               </DialogHeader>
 

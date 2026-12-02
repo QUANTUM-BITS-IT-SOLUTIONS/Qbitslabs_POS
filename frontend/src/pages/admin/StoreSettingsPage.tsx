@@ -95,14 +95,14 @@ export function StoreSettingsPage() {
   const save = () => {
     toast.success(
       'Settings saved locally',
-      'Configuration preview â€” changes are not persisted (Phase 2).',
+      'Configuration preview — changes are not persisted (Phase 2).',
     );
   };
 
   if (loading) {
     return (
       <div className="page-container">
-        <PageHeader title="Store Settings" description="Loadingâ€¦" />
+        <PageHeader title="Store Settings" description="Loading…" />
         <div className="grid gap-4 lg:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i}>
@@ -120,10 +120,10 @@ export function StoreSettingsPage() {
     <div className="page-container">
       <PageHeader
         title="Store Settings"
-        description="Store profile, tax and receipt configuration. Configuration preview â€” applied in Phase 2."
+        description="Store profile, tax and receipt configuration. Configuration preview — applied in Phase 2."
         actions={
           <>
-            <Badge variant="warning">Preview â€” not persisted</Badge>
+            <Badge variant="warning">Preview — not persisted</Badge>
             <Button size="sm" onClick={save}>
               <Save className="mr-1.5 h-4 w-4" />
               Save
@@ -145,7 +145,7 @@ export function StoreSettingsPage() {
           <CardHeader>
             <CardTitle className="text-base">Store Profile</CardTitle>
             <CardDescription>
-              Identity shown on invoices and reports (demo store: {store?.name ?? 'â€”'}).
+              Identity shown on invoices and reports (demo store: {store?.name ?? '—'}).
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">

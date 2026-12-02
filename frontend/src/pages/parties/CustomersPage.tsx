@@ -136,7 +136,7 @@ export function CustomersPage() {
         header: 'QR ID',
         cell: ({ row }) => (
           <span className="font-mono text-xs text-muted-foreground">
-            {row.original.qrIdentifier ?? 'â€”'}
+            {row.original.qrIdentifier ?? '—'}
           </span>
         ),
       },
@@ -160,7 +160,7 @@ export function CustomersPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search name, phone or codeâ€¦"
+          placeholder="Search name, phone or code…"
           className="w-full sm:w-72"
         />
         <Tabs

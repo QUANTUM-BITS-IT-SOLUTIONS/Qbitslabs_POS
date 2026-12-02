@@ -92,7 +92,7 @@ export function SalesReturnsPage() {
         header: 'Refund Via',
         cell: ({ row }) => (
           <span className="text-xs text-muted-foreground">
-            {row.original.payments.map((p) => p.method).join(' + ') || 'â€”'}
+            {row.original.payments.map((p) => p.method).join(' + ') || '—'}
           </span>
         ),
       },
@@ -137,7 +137,7 @@ export function SalesReturnsPage() {
                 </DialogTitle>
                 <DialogDescription>
                   {formatDateTime(detail.createdAt)}
-                  {detail.customerName ? ` Â· ${detail.customerName}` : ' Â· Walk-in'}
+                  {detail.customerName ? ` · ${detail.customerName}` : ' · Walk-in'}
                 </DialogDescription>
               </DialogHeader>
 

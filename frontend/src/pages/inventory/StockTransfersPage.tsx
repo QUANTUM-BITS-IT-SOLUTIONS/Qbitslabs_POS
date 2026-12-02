@@ -150,7 +150,7 @@ export function StockTransfersPage() {
               <ProductImage name={row.original.productName} className="h-9 w-9 shrink-0" />
               <div className="min-w-0">
                 <p className="truncate font-medium">{row.original.productName}</p>
-                <p className="text-xs text-muted-foreground">{product?.sku ?? 'â€”'}</p>
+                <p className="text-xs text-muted-foreground">{product?.sku ?? '—'}</p>
               </div>
             </div>
           );
@@ -158,11 +158,11 @@ export function StockTransfersPage() {
       },
       {
         id: 'route',
-        header: 'From â†’ To',
+        header: 'From → To',
         cell: ({ row }) => (
           <span className="text-sm">
             {storeMap.get(row.original.fromStoreId) ?? row.original.fromStoreId}
-            <span className="mx-1 text-muted-foreground">â†’</span>
+            <span className="mx-1 text-muted-foreground">→</span>
             {storeMap.get(row.original.toStoreId) ?? row.original.toStoreId}
           </span>
         ),
@@ -196,7 +196,7 @@ export function StockTransfersPage() {
         cell: ({ row }) => {
           const t = row.original;
           if (t.status !== 'pending' && t.status !== 'in_transit')
-            return <span className="text-xs text-muted-foreground">â€”</span>;
+            return <span className="text-xs text-muted-foreground">—</span>;
           return (
             <Button
               variant="outline"
@@ -269,7 +269,7 @@ export function StockTransfersPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search transfer, product or storeâ€¦"
+          placeholder="Search transfer, product or store…"
           className="w-full sm:w-96"
         />
         <Badge variant="secondary">{filteredTransfers.length} transfers</Badge>
@@ -306,7 +306,7 @@ export function StockTransfersPage() {
                   <SelectItem value="none">Select product</SelectItem>
                   {products.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name} Â· {p.sku}
+                      {p.name} · {p.sku}
                     </SelectItem>
                   ))}
                 </SelectContent>

@@ -182,7 +182,7 @@ export function LowStockPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search product, SKU or categoryâ€¦"
+          placeholder="Search product, SKU or category…"
           className="w-full sm:w-96"
         />
       </div>

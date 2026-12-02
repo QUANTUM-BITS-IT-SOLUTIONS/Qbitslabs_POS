@@ -18,7 +18,7 @@ import type {
   User,
 } from '@/shared';
 
-// â”€â”€â”€ API â†’ domain mappers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── API → domain mappers ────────────────────────────────────────────────────
 // The API returns Prisma entities: Decimal fields serialize as strings, dates as
 // ISO strings, relations nested. These mappers normalize to @/shared types.
 
@@ -28,7 +28,7 @@ const num = (v: unknown): number => (v === null || v === undefined ? 0 : Number(
 const str = (v: unknown): string | undefined =>
   v === null || v === undefined ? undefined : String(v);
 
-/** Base-unit quantity â†’ display-unit quantity for the product's unit. */
+/** Base-unit quantity → display-unit quantity for the product's unit. */
 export function baseToDisplay(
   qtyBase: number,
   unit?: { code?: string; kind?: string } | null,
@@ -36,7 +36,7 @@ export function baseToDisplay(
   if (!unit) return qtyBase;
   if (unit.kind === 'weight') return unit.code === 'kg' ? qtyBase / 1000 : qtyBase; // g base
   if (unit.kind === 'volume') return unit.code === 'L' ? qtyBase / 1000 : qtyBase; // ml base
-  return qtyBase; // piece / pack â‰ˆ 1 base unit
+  return qtyBase; // piece / pack ≈ 1 base unit
 }
 
 export function apiProductToDomain(p: AnyObj): Product {

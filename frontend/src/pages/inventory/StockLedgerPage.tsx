@@ -154,7 +154,7 @@ export function StockLedgerPage() {
           const parts = [m.reason, m.referenceId].filter(Boolean);
           return (
             <span className="text-muted-foreground">
-              {parts.length > 0 ? parts.join(' Â· ') : 'â€”'}
+              {parts.length > 0 ? parts.join(' · ') : '—'}
             </span>
           );
         },
@@ -163,7 +163,7 @@ export function StockLedgerPage() {
         accessorKey: 'storeId',
         header: 'Store',
         cell: ({ row }) =>
-          row.original.storeId ? (storeMap.get(row.original.storeId) ?? 'â€”') : 'â€”',
+          row.original.storeId ? (storeMap.get(row.original.storeId) ?? '—') : '—',
       },
     ],
     [storeMap],

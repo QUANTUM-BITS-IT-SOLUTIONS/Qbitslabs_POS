@@ -157,7 +157,7 @@ export function SalesReportPage() {
     <div className="page-container">
       <PageHeader
         title="Sales Report"
-        description={`Sales performance for ${formatDate(from)} â†’ ${formatDate(to)}. Demo data.`}
+        description={`Sales performance for ${formatDate(from)} → ${formatDate(to)}. Demo data.`}
         actions={
           <>
             <DateRangePicker preset={preset} from={from} to={to} onChange={onRange} />
@@ -221,7 +221,7 @@ export function SalesReportPage() {
                       />
                       <YAxis
                         tick={{ fontSize: 11 }}
-                        tickFormatter={(v: number) => `â‚¹${(v / 1000).toFixed(0)}k`}
+                        tickFormatter={(v: number) => `₹${(v / 1000).toFixed(0)}k`}
                         width={48}
                       />
                       <Tooltip
@@ -288,7 +288,7 @@ export function SalesReportPage() {
                       <XAxis dataKey="category" tick={{ fontSize: 11 }} />
                       <YAxis
                         tick={{ fontSize: 11 }}
-                        tickFormatter={(v: number) => `â‚¹${(v / 1000).toFixed(0)}k`}
+                        tickFormatter={(v: number) => `₹${(v / 1000).toFixed(0)}k`}
                         width={48}
                       />
                       <Tooltip formatter={(v) => formatCurrency(Number(v))} />
