@@ -1,7 +1,6 @@
 import { api, qs } from '@/lib/api';
 import type { FinanceService } from '../interfaces';
-import { apiExpenseToDomain } from './mappers';
-import { mockFinanceService } from '../mock/financeService';
+import { apiExpenseToDomain, apiCashMovementToDomain, apiDayClosingToDomain } from './mappers';
 
 type ApiObj = Record<string, unknown>;
 
@@ -56,10 +55,26 @@ export const httpFinanceService: FinanceService = {
     return apiExpenseToDomain(data as ApiObj);
   },
 
-  // No backend endpoints yet for cash drawer / day closing — keep demo data.
-  cashMovements: (date) => mockFinanceService.cashMovements(date),
-  openingCash: (date) => mockFinanceService.openingCash(date),
-  setOpeningCash: (date, amount) => mockFinanceService.setOpeningCash(date, amount),
-  dayClosing: (date) => mockFinanceService.dayClosing(date),
-  closeDay: (input) => mockFinanceService.closeDay(input),
+  async cashMovements(date) {
+    const { data } = await api.get<ApiObj[]>(`/cash/movements${qs({ date })}`);
+    return (data as ApiObj[]).map(apiCashMovementToDomain);
+  },
+  async openingCash(date) {
+    const { data } = await api.get<ApiObj>(`/cash/day${qs({ date })}`);
+    return Number((data as ApiObj).openingCash ?? 0);
+  },
+  async setOpeningCash(date, amount) {
+    await api.put('/cash/day/opening', { date, amount });
+  },
+  async dayClosing(date) {
+    const { data } = await api.get<ApiObj>(`/cash/day${qs({ date })}`);
+    return apiDayClosingToDomain(data as ApiObj);
+  },
+  async closeDay(input) {
+    const { data } = await api.post<ApiObj>('/cash/day/close', {
+      date: input.date,
+      actualCash: input.actualCash,
+    });
+    return apiDayClosingToDomain(data as ApiObj);
+  },
 };

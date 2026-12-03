@@ -12,5 +12,7 @@ export default defineConfig({
     globals: true,
     setupFiles: './src/test/setup.ts',
     css: false,
+    // No live backend during unit tests — pages must render without API calls.
+    env: { VITE_API_URL: '' },
   },
 });

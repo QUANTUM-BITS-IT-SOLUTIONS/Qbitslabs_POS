@@ -193,7 +193,7 @@ export function StockAdjustmentsPage() {
     <div className="page-container">
       <PageHeader
         title="Stock Adjustments"
-        description="Correct demo inventory quantities with a reason. Adjustments update local demo stock only."
+        description="Correct inventory quantities with a reason."
       />
 
       <div className="grid gap-4 xl:grid-cols-[420px_1fr]">
@@ -345,7 +345,7 @@ export function StockAdjustmentsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Recent adjustments</CardTitle>
-            <CardDescription>Latest 15 stock corrections in demo data.</CardDescription>
+            <CardDescription>Latest 15 stock corrections.</CardDescription>
           </CardHeader>
           <CardContent>
             {recentLoading ? (

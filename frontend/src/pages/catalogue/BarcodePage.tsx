@@ -159,7 +159,7 @@ export function BarcodePage() {
       await navigator.clipboard.writeText(product.barcode);
       toast.success('Barcode copied', product.barcode);
     } catch {
-      toast.error('Copy failed', 'Clipboard is unavailable in this demo window.');
+      toast.error('Copy failed', 'Clipboard is unavailable in this browser.');
     }
   }, []);
 
@@ -195,7 +195,7 @@ export function BarcodePage() {
       ...filteredProducts.map((p) => [p.name, p.sku, p.barcode ?? '']),
     ];
     downloadCSV(`product-barcodes-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-    toast.success('CSV exported', `${filteredProducts.length} barcode rows (demo data)`);
+    toast.success('CSV exported', `${filteredProducts.length} barcode rows`);
   };
 
   const columns = useMemo<ColumnDef<Product, unknown>[]>(
@@ -260,7 +260,7 @@ export function BarcodePage() {
     <div className="page-container">
       <PageHeader
         title="Barcode Management"
-        description="Review product barcodes, copy values, print demo labels and export CSV."
+        description="Review product barcodes, copy values, print labels and export CSV."
         actions={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -274,7 +274,7 @@ export function BarcodePage() {
                 <Download className="mr-2 h-4 w-4" /> Export CSV
               </DropdownMenuItem>
               <DropdownMenuItem
-                onSelect={() => toast.info('Demo only', 'Barcode import is not connected yet.')}
+                onSelect={() => toast.info('Import unavailable', 'Barcode import is not connected yet.')}
               >
                 Import barcodes
               </DropdownMenuItem>
@@ -318,7 +318,7 @@ export function BarcodePage() {
           <DialogHeader>
             <DialogTitle>Barcode label</DialogTitle>
             <DialogDescription>
-              Demo barcode preview. Saving updates the product barcode in local demo data.
+              Barcode preview. Saving updates the product barcode.
             </DialogDescription>
           </DialogHeader>
           {barcodeTarget && (

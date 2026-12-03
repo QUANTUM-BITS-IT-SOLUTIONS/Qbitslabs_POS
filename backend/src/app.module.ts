@@ -28,6 +28,8 @@ import { SupplierLedgerModule } from './modules/supplier-ledger/supplier-ledger.
 import { CustomersModule } from './modules/customers/customers.module';
 import { CustomerLedgerModule } from './modules/customer-ledger/customer-ledger.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
+import { CashModule } from './modules/cash/cash.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { SyncModule } from './modules/sync/sync.module';
@@ -68,6 +70,8 @@ import { SettingsModule } from './modules/settings/settings.module';
     CustomersModule,
     CustomerLedgerModule,
     ExpensesModule,
+    CashModule,
+    NotificationsModule,
     ReportsModule,
     AuditLogsModule,
     SyncModule,

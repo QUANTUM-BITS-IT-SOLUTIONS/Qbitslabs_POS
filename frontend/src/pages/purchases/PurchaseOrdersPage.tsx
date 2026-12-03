@@ -288,7 +288,7 @@ export function PurchaseOrdersPage() {
                   variant="outline"
                   onClick={() => {
                     toast.info(
-                      'Demo only',
+                      'Not available yet',
                       'Purchase invoice creation from a PO is not wired yet.',
                     );
                   }}

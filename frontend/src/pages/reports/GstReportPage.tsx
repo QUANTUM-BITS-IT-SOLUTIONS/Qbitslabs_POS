@@ -89,7 +89,7 @@ export function GstReportPage() {
   const exportCsv = () => {
     if (!data) return;
     const rows: (string | number)[][] = [
-      ['GST Report', `${formatDate(from)} to ${formatDate(to)} (demo data)`],
+      ['GST Report', `${formatDate(from)} to ${formatDate(to)}`],
       [],
       ['GST Rate %', 'Taxable Value', 'Tax Amount'],
       ...data.byRate.map((r) => [r.rate, r.taxable, r.tax]),
@@ -109,7 +109,7 @@ export function GstReportPage() {
     <div className="page-container">
       <PageHeader
         title="GST Report"
-        description={`Tax collected for ${formatDate(from)} → ${formatDate(to)}. Demo data — assumes intra-state (CGST+SGST) sales only.`}
+        description={`Tax collected for ${formatDate(from)} → ${formatDate(to)}. Assumes intra-state (CGST+SGST) sales only.`}
         actions={
           <>
             <DateRangePicker preset={preset} from={from} to={to} onChange={onRange} />
@@ -140,19 +140,19 @@ export function GstReportPage() {
                 label="CGST"
                 value={formatCurrency(data.cgst)}
                 icon={Percent}
-                hint="Intra-state demo"
+                hint="Intra-state"
               />
               <StatCard
                 label="SGST"
                 value={formatCurrency(data.sgst)}
                 icon={Percent}
-                hint="Intra-state demo"
+                hint="Intra-state"
               />
               <StatCard
                 label="IGST"
                 value={formatCurrency(data.igst)}
                 icon={Landmark}
-                hint="Inter-state (none in demo)"
+                hint="Inter-state (none recorded)"
               />
               <StatCard
                 label="Total tax"
@@ -162,8 +162,8 @@ export function GstReportPage() {
             </div>
 
             <p className="mb-3 rounded-md border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-              Demo assumption: all sales are treated as intra-state, so tax is split equally into
-              CGST and SGST. IGST is always ₹0 in this demo.
+              All sales are treated as intra-state, so tax is split equally into
+              CGST and SGST. IGST is always ₹0.
             </p>
 
             <h2 className="mb-2 text-sm font-semibold">Tax by GST rate</h2>

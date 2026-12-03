@@ -34,11 +34,10 @@ describe('UI primitives', () => {
 });
 
 describe('common components', () => {
-  it('PageHeader renders title, description and demo badge', () => {
+  it('PageHeader renders title and description', () => {
     renderWithRouter(<PageHeader title="Products" description="Manage catalogue" />);
     expect(screen.getByText('Products')).toBeInTheDocument();
     expect(screen.getByText('Manage catalogue')).toBeInTheDocument();
-    expect(screen.getByText('Demo data')).toBeInTheDocument();
   });
 
   it('EmptyState renders title and description', () => {

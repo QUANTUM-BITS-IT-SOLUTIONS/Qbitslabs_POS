@@ -196,7 +196,7 @@ export const usePosStore = create<PosState>((set, get) => ({
     set({
       lastInvoice: inv,
     });
-    toast.success('Demo sale completed', `${inv.invoiceNumber} · ${totals.grandTotal.toFixed(2)}`);
+    toast.success('Sale completed', `${inv.invoiceNumber} · ${totals.grandTotal.toFixed(2)}`);
     get().resetAfterSale();
     return true;
   },

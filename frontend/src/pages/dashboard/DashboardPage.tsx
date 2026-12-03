@@ -100,6 +100,9 @@ export function DashboardPage() {
       .then((d) => {
         if (live) setSummary(d);
       })
+      .catch(() => {
+        if (live) setSummary(null);
+      })
       .finally(() => {
         if (live) setLoading(false);
       });
@@ -110,7 +113,7 @@ export function DashboardPage() {
 
   const metrics = summary?.metrics;
   const todayISO = useMemo(() => toISODate(new Date()), []);
-  // The mock service reports range-level sales on todaySales; derive today's
+  // The summary reports range-level sales on todaySales; derive today's
   // figure from the per-day trend instead.
   const todaySales = useMemo(
     () => summary?.trend.find((p) => p.date === todayISO)?.sales ?? 0,

@@ -199,7 +199,7 @@ export function StockLedgerPage() {
         ]),
       ];
       downloadCSV(`stock-ledger-${toISODate(new Date())}.csv`, rows);
-      toast.success('CSV exported', `${all.length} ledger movements (demo data)`);
+      toast.success('CSV exported', `${all.length} ledger movements`);
     } catch {
       toast.error('Failed to export stock ledger');
     } finally {
@@ -211,7 +211,7 @@ export function StockLedgerPage() {
     <div className="page-container">
       <PageHeader
         title="Stock Ledger"
-        description="Every stock movement recorded against demo inventory."
+        description="Every stock movement recorded against inventory."
         actions={
           <Button variant="outline" onClick={() => void exportCsv()} loading={exporting}>
             <Download className="mr-1.5 h-4 w-4" />

@@ -83,7 +83,7 @@ export function DayClosingPage() {
         actualCash: actual,
         closedBy: user?.name ?? 'Admin',
       });
-      toast.success('Day closed', `${formatDate(result.date)} closed by ${result.closedBy} (demo)`);
+      toast.success('Day closed', `${formatDate(result.date)} closed by ${result.closedBy ?? 'admin'}`);
       setConfirmOpen(false);
     } catch {
       toast.error('Failed to close day');
@@ -162,7 +162,7 @@ export function DayClosingPage() {
     <div className="page-container">
       <PageHeader
         title="Day Closing"
-        description="End-of-day cash reconciliation. Demo data — figures are not real accounting records."
+        description="End-of-day cash reconciliation."
       />
 
       <div className="mb-4 flex items-end gap-3">
@@ -198,7 +198,7 @@ export function DayClosingPage() {
               <StatCard
                 label="Expected cash"
                 value={formatCurrency(closing.expectedCash)}
-                hint="Demo computation"
+                hint="Computed from cash movements"
               />
               <StatCard label="Total sales" value={formatCurrency(closing.totalSales)} />
               <StatCard label="Total expenses" value={formatCurrency(closing.totalExpenses)} />
@@ -282,7 +282,7 @@ export function DayClosingPage() {
         </Card>
       ) : null}
 
-      <h2 className="mb-2 text-sm font-semibold">Recently closed days (demo)</h2>
+      <h2 className="mb-2 text-sm font-semibold">Recently closed days</h2>
       <DataTable
         columns={historyColumns}
         data={history}
@@ -296,7 +296,7 @@ export function DayClosingPage() {
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Close this day?"
-        description={`This will record actual cash of ${hasActual ? formatCurrency(actual) : '—'} against expected ${formatCurrency(closing?.expectedCash ?? 0)} for ${closing ? formatDate(closing.date) : date}. This is a demo action.`}
+        description={`This will record actual cash of ${hasActual ? formatCurrency(actual) : '—'} against expected ${formatCurrency(closing?.expectedCash ?? 0)} for ${closing ? formatDate(closing.date) : date}.`}
         confirmLabel="Close Day"
         loading={isClosing}
         onConfirm={doClose}

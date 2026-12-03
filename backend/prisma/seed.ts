@@ -1,14 +1,7 @@
-// Qbitslabs POS â€” development seed.
+// Qbitslabs POS — development seed.
 // Run: npm run prisma:seed (requires DATABASE_URL + migrated schema).
-// Development only â€” guarded by NODE_ENV !== 'production' unless SEED_ALLOW_PROD=1.
-import {
-  PrismaClient,
-  Prisma,
-  UnitKind,
-  PackType,
-  PaymentMethod,
-  LedgerEntryType,
-} from '@prisma/client';
+// Development only — guarded by NODE_ENV !== 'production' unless SEED_ALLOW_PROD=1.
+import { PrismaClient, Prisma, UnitKind } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -65,6 +58,7 @@ const CATEGORIES = [
   'Dry Fruits Mix',
   'Nuts & Seeds',
   'Candies & Sweets',
+  'Chocolates',
   'Spices',
   'Rice & Grains',
   'Oils & Ghee',
@@ -95,12 +89,12 @@ async function main() {
     throw new Error('Refusing to seed in production. Set SEED_ALLOW_PROD=1 to override.');
   }
 
-  // â”€â”€ Permissions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Permissions ──────────────────────────────────────────────
   for (const p of PERMISSIONS) {
     await prisma.permission.upsert({ where: { key: p.key }, update: {}, create: p });
   }
 
-  // â”€â”€ Roles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Roles ────────────────────────────────────────────────────
   const allPerms = await prisma.permission.findMany();
   const roleDefs = [
     { name: 'Admin', isSystem: true, keys: allPerms.map((p) => p.key) },
@@ -158,13 +152,13 @@ async function main() {
     });
   }
 
-  // â”€â”€ Store / branch / terminal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Store / branch / terminal ────────────────────────────────
   const store = await prisma.store.upsert({
     where: { code: 'MAIN' },
     update: {},
     create: {
       code: 'MAIN',
-      name: 'Qbitslabs Dry Fruits â€” Main Store',
+      name: 'Qbitslabs Dry Fruits — Main Store',
       address: '12, MG Road, Jaipur, Rajasthan 302001',
       phone: '+91 98765 43210',
       gstin: '08ABCDE1234F1Z5',
@@ -188,7 +182,7 @@ async function main() {
     },
   });
 
-  // â”€â”€ Admin user â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Admin user ───────────────────────────────────────────────
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'admin@qbitslabs.local';
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? 'ChangeMe123!';
   const passwordHash = await bcrypt.hash(adminPassword, 12);
@@ -207,7 +201,7 @@ async function main() {
     data: { userId: admin.id, roleId: roles.get('Admin')! },
   });
 
-  // â”€â”€ Catalogue: units, tax profiles, categories, brands â”€â”€â”€â”€â”€â”€
+  // ── Catalogue: units, tax profiles, categories, brands ──────
   const units = new Map<string, string>();
   for (const u of UNITS) {
     const unit = await prisma.unit.upsert({ where: { code: u.code }, update: {}, create: u });
@@ -254,368 +248,114 @@ async function main() {
     brands.set(name, b.id);
   }
 
-  // â”€â”€ Sample products (dry fruits focus) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const productSeeds: {
-    name: string;
+  // ── Products (dry fruits & chocolates) ───────────────────────
+  type SeedProduct = {
     sku: string;
+    name: string;
     category: string;
     brand: string;
+    unit: string;
     purchasePrice: number;
     sellingPrice: number;
-    mrp?: number;
-    gstRate: number;
-    unit: string;
-    packType: PackType;
-    stockKg?: number;
-    stockPack?: number;
-    minStock: number;
-    barcode?: string;
-  }[] = [
-    {
-      name: 'Kashmiri Almonds (Gulmarg)',
-      sku: 'ALM-001',
-      category: 'Almonds',
-      brand: 'Kashmir Gold',
-      purchasePrice: 620,
-      sellingPrice: 850,
-      mrp: 899,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 25,
-      minStock: 5,
-      barcode: '8901000000011',
-    },
-    {
-      name: 'California Almonds',
-      sku: 'ALM-002',
-      category: 'Almonds',
-      brand: 'Nature Basket',
-      purchasePrice: 540,
-      sellingPrice: 720,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 40,
-      minStock: 10,
-      barcode: '8901000000028',
-    },
-    {
-      name: 'Roasted Salted Cashews',
-      sku: 'CAS-001',
-      category: 'Cashews',
-      brand: 'Qbitslabs Farms',
-      purchasePrice: 780,
-      sellingPrice: 1050,
-      mrp: 1099,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 18,
-      minStock: 5,
-      barcode: '8901000000035',
-    },
-    {
-      name: 'Whole Cashews (W320)',
-      sku: 'CAS-002',
-      category: 'Cashews',
-      brand: 'Sunny Dryfruits',
-      purchasePrice: 920,
-      sellingPrice: 1250,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 12,
-      minStock: 4,
-      barcode: '8901000000042',
-    },
-    {
-      name: 'Golden Raisins',
-      sku: 'RAI-001',
-      category: 'Raisins',
-      brand: 'Nature Basket',
-      purchasePrice: 180,
-      sellingPrice: 260,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 60,
-      minStock: 15,
-      barcode: '8901000000059',
-    },
-    {
-      name: 'Black Raisins',
-      sku: 'RAI-002',
-      category: 'Raisins',
-      brand: 'Hill Valley',
-      purchasePrice: 150,
-      sellingPrice: 220,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 45,
-      minStock: 10,
-    },
-    {
-      name: 'Iranian Pistachios (Akbari)',
-      sku: 'PIS-001',
-      category: 'Pistachios',
-      brand: 'Kashmir Gold',
-      purchasePrice: 1450,
-      sellingPrice: 1950,
-      mrp: 2050,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 8,
-      minStock: 3,
-      barcode: '8901000000066',
-    },
-    {
-      name: 'California Pistachios',
-      sku: 'PIS-002',
-      category: 'Pistachios',
-      brand: 'Sunny Dryfruits',
-      purchasePrice: 980,
-      sellingPrice: 1350,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 15,
-      minStock: 5,
-    },
-    {
-      name: 'English Walnuts',
-      sku: 'WAL-001',
-      category: 'Walnuts',
-      brand: 'Nature Basket',
-      purchasePrice: 720,
-      sellingPrice: 980,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 20,
-      minStock: 5,
-      barcode: '8901000000073',
-    },
-    {
-      name: 'Medjool Dates (Premium)',
-      sku: 'DAT-001',
-      category: 'Dates',
-      brand: 'Qbitslabs Farms',
-      purchasePrice: 320,
-      sellingPrice: 450,
-      mrp: 499,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 30,
-      minStock: 8,
-      barcode: '8901000000080',
-    },
-    {
-      name: 'Ajwa Dates',
-      sku: 'DAT-002',
-      category: 'Dates',
-      brand: 'Hill Valley',
-      purchasePrice: 850,
-      sellingPrice: 1150,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 10,
-      minStock: 3,
-    },
-    {
-      name: 'Dry Fruit Mix (500g)',
-      sku: 'MIX-001',
-      category: 'Dry Fruits Mix',
-      brand: 'Qbitslabs Farms',
-      purchasePrice: 240,
-      sellingPrice: 350,
-      mrp: 399,
-      gstRate: 5,
-      unit: 'pack',
-      packType: 'packaged',
-      stockPack: 120,
-      minStock: 20,
-      barcode: '8901000000097',
-    },
-    {
-      name: 'Premium Dry Fruit Mix (1kg)',
-      sku: 'MIX-002',
-      category: 'Dry Fruits Mix',
-      brand: 'Kashmir Gold',
-      purchasePrice: 450,
-      sellingPrice: 650,
-      gstRate: 5,
-      unit: 'pack',
-      packType: 'packaged',
-      stockPack: 80,
-      minStock: 15,
-    },
-    {
-      name: 'Pumpkin Seeds (Magaz)',
-      sku: 'SEE-001',
-      category: 'Nuts & Seeds',
-      brand: 'Nature Basket',
-      purchasePrice: 140,
-      sellingPrice: 220,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 35,
-      minStock: 10,
-    },
-    {
-      name: 'Sunflower Seeds',
-      sku: 'SEE-002',
-      category: 'Nuts & Seeds',
-      brand: 'Sunny Dryfruits',
-      purchasePrice: 90,
-      sellingPrice: 150,
-      gstRate: 5,
-      unit: 'kg',
-      packType: 'loose',
-      stockKg: 50,
-      minStock: 12,
-    },
-    {
-      name: 'Almond Brittle (500g)',
-      sku: 'SWT-001',
-      category: 'Candies & Sweets',
-      brand: 'Qbitslabs Farms',
-      purchasePrice: 180,
-      sellingPrice: 280,
-      gstRate: 12,
-      unit: 'pack',
-      packType: 'packaged',
-      stockPack: 60,
-      minStock: 10,
-    },
-    {
-      name: 'Gajar Ka Halwa Mix',
-      sku: 'SPC-001',
-      category: 'Spices',
-      brand: 'Hill Valley',
-      purchasePrice: 160,
-      sellingPrice: 250,
-      gstRate: 5,
-      unit: 'pack',
-      packType: 'packaged',
-      stockPack: 40,
-      minStock: 8,
-    },
-    {
-      name: 'Basmati Rice (5kg)',
-      sku: 'RIC-001',
-      category: 'Rice & Grains',
-      brand: 'Nature Basket',
-      purchasePrice: 320,
-      sellingPrice: 450,
-      gstRate: 5,
-      unit: 'pack',
-      packType: 'packaged',
-      stockPack: 100,
-      minStock: 20,
-      barcode: '8901000000103',
-    },
-    {
-      name: 'Cold-Pressed Mustard Oil (1L)',
-      sku: 'OIL-001',
-      category: 'Oils & Ghee',
-      brand: 'Qbitslabs Farms',
-      purchasePrice: 220,
-      sellingPrice: 320,
-      gstRate: 5,
-      unit: 'pack',
-      packType: 'packaged',
-      stockPack: 90,
-      minStock: 15,
-    },
-    {
-      name: 'Raw Honey (500g)',
-      sku: 'BEV-001',
-      category: 'Beverages',
-      brand: 'Hill Valley',
-      purchasePrice: 260,
-      sellingPrice: 380,
-      gstRate: 12,
-      unit: 'pack',
-      packType: 'packaged',
-      stockPack: 70,
-      minStock: 12,
-    },
-    {
-      name: 'Roasted Chana',
-      sku: 'SNK-001',
-      category: 'Snacks',
-      brand: 'Sunny Dryfruits',
-      purchasePrice: 60,
-      sellingPrice: 100,
-      gstRate: 5,
-      unit: 'pack',
-      packType: 'packaged',
-      stockPack: 200,
-      minStock: 30,
-    },
-    {
-      name: 'Badam Face Wash',
-      sku: 'PC-001',
-      category: 'Personal Care',
-      brand: 'Nature Basket',
-      purchasePrice: 90,
-      sellingPrice: 160,
-      gstRate: 18,
-      unit: 'pcs',
-      packType: 'packaged',
-      stockPack: 150,
-      minStock: 20,
-    },
+    mrp: number;
+    taxRate: number;
+    stock: number;
+    minStock?: number;
+    packType?: 'packaged' | 'loose';
+    hsnCode?: string;
+  };
+  const PRODUCTS: SeedProduct[] = [
+    // Almonds
+    { sku: 'DF-ALM-001', name: 'Badam (Almonds) Raw 100g', category: 'Almonds', brand: 'Qbitslabs Farms', unit: 'pack', purchasePrice: 42, sellingPrice: 60, mrp: 65, taxRate: 5, stock: 120, minStock: 20, hsnCode: '0802' },
+    { sku: 'DF-ALM-002', name: 'Badam Roasted & Salted 100g', category: 'Almonds', brand: 'Kashmir Gold', unit: 'pack', purchasePrice: 48, sellingPrice: 70, mrp: 75, taxRate: 5, stock: 90, minStock: 20, hsnCode: '0802' },
+    { sku: 'DF-ALM-003', name: 'Almond Flakes 100g', category: 'Almonds', brand: 'Nature Basket', unit: 'pack', purchasePrice: 55, sellingPrice: 80, mrp: 85, taxRate: 5, stock: 60, minStock: 15, hsnCode: '0802' },
+    // Cashews
+    { sku: 'DF-CAS-001', name: 'Kaju (Cashews) Raw 100g', category: 'Cashews', brand: 'Qbitslabs Farms', unit: 'pack', purchasePrice: 68, sellingPrice: 95, mrp: 105, taxRate: 5, stock: 110, minStock: 20, hsnCode: '0801' },
+    { sku: 'DF-CAS-002', name: 'Kaju Roasted 100g', category: 'Cashews', brand: 'Sunny Dryfruits', unit: 'pack', purchasePrice: 75, sellingPrice: 105, mrp: 115, taxRate: 5, stock: 80, minStock: 20, hsnCode: '0801' },
+    { sku: 'DF-CAS-003', name: 'Cashew Pieces 250g', category: 'Cashews', brand: 'Hill Valley', unit: 'pack', purchasePrice: 160, sellingPrice: 220, mrp: 240, taxRate: 5, stock: 45, minStock: 10, hsnCode: '0801' },
+    // Raisins
+    { sku: 'DF-RAI-001', name: 'Kishmish (Golden Raisins) 250g', category: 'Raisins', brand: 'Nature Basket', unit: 'pack', purchasePrice: 70, sellingPrice: 100, mrp: 110, taxRate: 5, stock: 100, minStock: 20, hsnCode: '0806' },
+    { sku: 'DF-RAI-002', name: 'Kishmish (Black Raisins) 500g', category: 'Raisins', brand: 'Sunny Dryfruits', unit: 'pack', purchasePrice: 120, sellingPrice: 170, mrp: 185, taxRate: 5, stock: 70, minStock: 15, hsnCode: '0806' },
+    { sku: 'DF-RAI-003', name: 'Sultana Raisins 250g', category: 'Raisins', brand: 'Hill Valley', unit: 'pack', purchasePrice: 65, sellingPrice: 95, mrp: 105, taxRate: 5, stock: 55, minStock: 10, hsnCode: '0806' },
+    // Pistachios
+    { sku: 'DF-PIS-001', name: 'Pista (Pistachios) Raw 100g', category: 'Pistachios', brand: 'Kashmir Gold', unit: 'pack', purchasePrice: 95, sellingPrice: 135, mrp: 150, taxRate: 5, stock: 65, minStock: 15, hsnCode: '0802' },
+    { sku: 'DF-PIS-002', name: 'Pista Roasted & Salted 100g', category: 'Pistachios', brand: 'Qbitslabs Farms', unit: 'pack', purchasePrice: 105, sellingPrice: 150, mrp: 165, taxRate: 5, stock: 50, minStock: 15, hsnCode: '0802' },
+    // Walnuts
+    { sku: 'DF-WAL-001', name: 'Akhrot (Walnut Kernels) 100g', category: 'Walnuts', brand: 'Hill Valley', unit: 'pack', purchasePrice: 110, sellingPrice: 155, mrp: 170, taxRate: 5, stock: 40, minStock: 10, hsnCode: '0802' },
+    { sku: 'DF-WAL-002', name: 'Walnut Halves 250g', category: 'Walnuts', brand: 'Nature Basket', unit: 'pack', purchasePrice: 260, sellingPrice: 360, mrp: 390, taxRate: 5, stock: 30, minStock: 8, hsnCode: '0802' },
+    // Dates
+    { sku: 'DF-DAT-001', name: 'Ajwa Dates 250g', category: 'Dates', brand: 'Kashmir Gold', unit: 'pack', purchasePrice: 180, sellingPrice: 250, mrp: 275, taxRate: 5, stock: 60, minStock: 15, hsnCode: '0804' },
+    { sku: 'DF-DAT-002', name: 'Medjool Dates 500g', category: 'Dates', brand: 'Sunny Dryfruits', unit: 'pack', purchasePrice: 320, sellingPrice: 450, mrp: 490, taxRate: 5, stock: 35, minStock: 10, hsnCode: '0804' },
+    { sku: 'DF-DAT-003', name: 'Seedless Dates (Loose) 1kg', category: 'Dates', brand: 'Qbitslabs Farms', unit: 'pack', purchasePrice: 220, sellingPrice: 300, mrp: 330, taxRate: 5, stock: 80, minStock: 15, packType: 'loose', hsnCode: '0804' },
+    // Dry fruit mixes
+    { sku: 'DF-MIX-001', name: 'Dry Fruit Mix 250g', category: 'Dry Fruits Mix', brand: 'Qbitslabs Farms', unit: 'pack', purchasePrice: 95, sellingPrice: 140, mrp: 155, taxRate: 5, stock: 90, minStock: 20, hsnCode: '2106' },
+    { sku: 'DF-MIX-002', name: 'Dry Fruit Mix 500g', category: 'Dry Fruits Mix', brand: 'Nature Basket', unit: 'pack', purchasePrice: 180, sellingPrice: 260, mrp: 285, taxRate: 5, stock: 70, minStock: 15, hsnCode: '2106' },
+    { sku: 'DF-MIX-003', name: 'Dry Fruit Mix 1kg', category: 'Dry Fruits Mix', brand: 'Sunny Dryfruits', unit: 'pack', purchasePrice: 340, sellingPrice: 480, mrp: 520, taxRate: 5, stock: 45, minStock: 10, hsnCode: '2106' },
+    { sku: 'DF-MIX-004', name: 'Trail Mix (Nuts & Seeds) 200g', category: 'Dry Fruits Mix', brand: 'Hill Valley', unit: 'pack', purchasePrice: 85, sellingPrice: 125, mrp: 140, taxRate: 5, stock: 60, minStock: 15, hsnCode: '2106' },
+    // Nuts & seeds
+    { sku: 'DF-SEE-001', name: 'Pumpkin Seeds (Chana) 200g', category: 'Nuts & Seeds', brand: 'Nature Basket', unit: 'pack', purchasePrice: 45, sellingPrice: 70, mrp: 80, taxRate: 5, stock: 75, minStock: 15, hsnCode: '1207' },
+    { sku: 'DF-SEE-002', name: 'Sunflower Seeds 200g', category: 'Nuts & Seeds', brand: 'Sunny Dryfruits', unit: 'pack', purchasePrice: 40, sellingPrice: 65, mrp: 75, taxRate: 5, stock: 65, minStock: 15, hsnCode: '1207' },
+    { sku: 'DF-SEE-003', name: 'Chia Seeds 250g', category: 'Nuts & Seeds', brand: 'Qbitslabs Farms', unit: 'pack', purchasePrice: 90, sellingPrice: 140, mrp: 155, taxRate: 5, stock: 40, minStock: 10, hsnCode: '1207' },
+    { sku: 'DF-SEE-004', name: 'Flax Seeds (Alsi) 250g', category: 'Nuts & Seeds', brand: 'Hill Valley', unit: 'pack', purchasePrice: 55, sellingPrice: 85, mrp: 95, taxRate: 5, stock: 50, minStock: 10, hsnCode: '1207' },
+    // Candies & sweets
+    { sku: 'DF-SWT-001', name: 'Gulab Jamun Mix 200g', category: 'Candies & Sweets', brand: 'Nature Basket', unit: 'pack', purchasePrice: 60, sellingPrice: 90, mrp: 100, taxRate: 18, stock: 55, minStock: 15, hsnCode: '2106' },
+    { sku: 'DF-SWT-002', name: 'Jalebi Mix 250g', category: 'Candies & Sweets', brand: 'Sunny Dryfruits', unit: 'pack', purchasePrice: 55, sellingPrice: 85, mrp: 95, taxRate: 18, stock: 45, minStock: 10, hsnCode: '2106' },
+    { sku: 'DF-SWT-003', name: 'Soan Papdi 250g', category: 'Candies & Sweets', brand: 'Kashmir Gold', unit: 'pack', purchasePrice: 70, sellingPrice: 105, mrp: 115, taxRate: 18, stock: 40, minStock: 10, hsnCode: '1704' },
+    // Chocolates
+    { sku: 'CHC-001', name: 'Dark Chocolate 70% 100g', category: 'Chocolates', brand: 'Qbitslabs Farms', unit: 'pack', purchasePrice: 85, sellingPrice: 120, mrp: 135, taxRate: 18, stock: 80, minStock: 20, hsnCode: '1806' },
+    { sku: 'CHC-002', name: 'Milk Chocolate 100g', category: 'Chocolates', brand: 'Nature Basket', unit: 'pack', purchasePrice: 70, sellingPrice: 100, mrp: 110, taxRate: 18, stock: 95, minStock: 20, hsnCode: '1806' },
+    { sku: 'CHC-003', name: 'Chocolate Gift Box (Assorted) 200g', category: 'Chocolates', brand: 'Kashmir Gold', unit: 'pack', purchasePrice: 220, sellingPrice: 320, mrp: 350, taxRate: 18, stock: 35, minStock: 10, hsnCode: '1806' },
+    { sku: 'CHC-004', name: 'Chocolate Truffles 150g', category: 'Chocolates', brand: 'Hill Valley', unit: 'pack', purchasePrice: 160, sellingPrice: 240, mrp: 265, taxRate: 18, stock: 30, minStock: 8, hsnCode: '1806' },
+    { sku: 'CHC-005', name: 'Hot Chocolate Drink Mix 200g', category: 'Chocolates', brand: 'Sunny Dryfruits', unit: 'pack', purchasePrice: 110, sellingPrice: 160, mrp: 175, taxRate: 18, stock: 50, minStock: 12, hsnCode: '1806' },
+    { sku: 'CHC-006', name: 'Chocolate Coins (Gift Pack) 100g', category: 'Chocolates', brand: 'Qbitslabs Farms', unit: 'pack', purchasePrice: 130, sellingPrice: 190, mrp: 210, taxRate: 18, stock: 40, minStock: 10, hsnCode: '1806' },
   ];
-
-  for (const p of productSeeds) {
+  for (const p of PRODUCTS) {
+    const categoryId = categories.get(p.category);
+    const brandId = brands.get(p.brand);
+    const unitId = units.get(p.unit);
+    const taxProfileId = taxProfiles.get(p.taxRate);
+    if (!categoryId || !unitId) throw new Error(`Seed product ${p.sku}: missing category/unit`);
+    const data = {
+      storeId: store.id,
+      name: p.name,
+      categoryId,
+      brandId,
+      unitId,
+      taxProfileId,
+      purchasePrice: dec(p.purchasePrice),
+      sellingPrice: dec(p.sellingPrice),
+      mrp: dec(p.mrp),
+      packType: p.packType ?? 'packaged',
+      hsnCode: p.hsnCode,
+      status: 'active' as const,
+      minStock: dec(p.minStock ?? 10),
+    };
     const existing = await prisma.product.findUnique({ where: { sku: p.sku } });
-    if (existing) continue;
-    const isWeight = p.unit === 'kg' || p.unit === 'g';
-    const qtyBase = isWeight ? (p.stockKg ?? 0) * 1000 : (p.stockPack ?? 0); // grams or pieces
-    const product = await prisma.product.create({
-      data: {
-        storeId: store.id,
-        sku: p.sku,
-        name: p.name,
-        categoryId: categories.get(p.category)!,
-        brandId: brands.get(p.brand)!,
-        taxProfileId: taxProfiles.get(p.gstRate)!,
-        unitId: units.get(p.unit)!,
-        purchasePrice: dec(p.purchasePrice),
-        sellingPrice: dec(p.sellingPrice),
-        mrp: dec(p.mrp ?? p.sellingPrice),
-        packType: p.packType,
-        hsnCode: '0801',
-        minStock: dec(p.minStock * (isWeight ? 1000 : 1)),
-        status: 'active',
-        stockBalances: {
-          create: { storeId: store.id, quantity: dec(qtyBase) },
+    const product = existing
+      ? await prisma.product.update({ where: { id: existing.id }, data })
+      : await prisma.product.create({ data: { ...data, sku: p.sku } });
+    if (!existing) {
+      await prisma.barcode.create({
+        data: { productId: product.id, code: `890${String(1000000000 + PRODUCTS.indexOf(p)).slice(-10)}`, isPrimary: true },
+      });
+      await prisma.stockBalance.create({
+        data: { productId: product.id, storeId: store.id, quantity: dec(p.stock) },
+      });
+      await prisma.stockMovement.create({
+        data: {
+          productId: product.id,
+          storeId: store.id,
+          type: 'opening',
+          quantity: dec(p.stock),
+          unitCost: dec(p.purchasePrice),
+          reason: 'Opening stock',
+          createdById: admin.id,
         },
-        barcodes: p.barcode
-          ? { create: { code: p.barcode, type: 'ean13', isPrimary: true } }
-          : undefined,
-      },
-    });
-    await prisma.stockMovement.create({
-      data: {
-        productId: product.id,
-        storeId: store.id,
-        type: 'opening',
-        quantity: dec(qtyBase),
-        reason: 'Opening stock (seed)',
-        createdById: admin.id,
-      },
-    });
+      });
+    }
   }
 
-  // â”€â”€ Expense categories â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Expense categories ───────────────────────────────────────
   for (const name of ['Rent', 'Utilities', 'Salaries', 'Transport', 'Packaging', 'Miscellaneous']) {
     await prisma.expenseCategory.upsert({
       where: { name },
@@ -624,7 +364,7 @@ async function main() {
     });
   }
 
-  // â”€â”€ Application settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Application settings ─────────────────────────────────────
   const settings: { key: string; value: unknown }[] = [
     { key: 'store.profile', value: { name: store.name, code: store.code, gstin: store.gstin } },
     {

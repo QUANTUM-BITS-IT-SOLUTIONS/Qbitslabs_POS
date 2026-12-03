@@ -129,7 +129,10 @@ export function PosPage() {
   // Load categories once (+ on data version bump).
   useEffect(() => {
     let live = true;
-    services.categories.list().then((c) => live && setCategories(c));
+    services.categories
+      .list()
+      .then((c) => live && setCategories(c))
+      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -146,6 +149,7 @@ export function PosPage() {
         pageSize: PAGE_SIZE,
       })
       .then((r) => live && setGridProducts(r.items))
+      .catch(() => live && setGridProducts([]))
       .finally(() => live && setGridLoading(false));
     return () => {
       live = false;
@@ -159,7 +163,10 @@ export function PosPage() {
       return;
     }
     let live = true;
-    services.products.search(debouncedTerm, 8).then((r) => live && setSearchResults(r));
+    services.products
+      .search(debouncedTerm, 8)
+      .then((r) => live && setSearchResults(r))
+      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -168,7 +175,10 @@ export function PosPage() {
   // Load store + terminal for the receipt header.
   useEffect(() => {
     let live = true;
-    services.admin.stores().then((s) => live && setStore(s[0]));
+    services.admin
+      .stores()
+      .then((s) => live && setStore(s[0]))
+      .catch(() => undefined);
     services.admin
       .terminals()
       .then((t) => {
@@ -182,10 +192,13 @@ export function PosPage() {
     };
   }, []);
 
-  // Load customers lazily for the picker (first page is enough for demo).
+  // Load customers lazily for the picker (first page is enough).
   useEffect(() => {
     let live = true;
-    services.customers.list({ page: 1 }).then((r) => live && setCustomers(r.items));
+    services.customers
+      .list({ page: 1 })
+      .then((r) => live && setCustomers(r.items))
+      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -407,11 +420,11 @@ export function PosPage() {
       <PageHeader
         title="POS Billing"
         description={
-          user?.name ? `Demo checkout screen · signed in as ${user.name}` : 'Demo checkout screen'
+          user?.name ? `Checkout screen · signed in as ${user.name}` : 'Checkout screen'
         }
         actions={
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Badge variant="warning">Demo billing — no real transaction</Badge>
+            <Badge variant="secondary">Live billing</Badge>
           </div>
         }
       />
@@ -940,8 +953,7 @@ export function PosPage() {
               <Banknote className="h-5 w-5" /> Complete Sale · {formatCurrency(totals.grandTotal)}
             </Button>
             <p className="pt-1 text-center text-[10px] text-muted-foreground">
-              Demo billing — no real transaction is recorded. Enter adds top result · Esc clears
-              search.
+              Enter adds top result · Esc clears search.
             </p>
           </div>
         </div>
@@ -1003,7 +1015,7 @@ export function PosPage() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-success" /> Sale completed (demo)
+              <CheckCircle2 className="h-5 w-5 text-success" /> Sale completed
             </DialogTitle>
             <DialogDescription>
               Invoice {lastInvoice?.invoiceNumber} · {formatDateTime(new Date().toISOString())}

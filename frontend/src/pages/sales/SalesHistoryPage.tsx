@@ -205,7 +205,7 @@ export function SalesHistoryPage() {
     try {
       const ret = await services.invoices.returnSale(detail.id, lines, returnReason || undefined);
       toast.success(
-        'Return processed (demo)',
+        'Return processed',
         `${ret.invoiceNumber} · ${formatCurrency(ret.grandTotal)}`,
       );
       setReturnOpen(false);
@@ -223,7 +223,7 @@ export function SalesHistoryPage() {
     <div className="page-container">
       <PageHeader
         title="Sales History"
-        description="Browse completed demo sales, held bills and returns."
+        description="Browse completed sales, held bills and returns."
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -410,7 +410,7 @@ export function SalesHistoryPage() {
           <DialogHeader>
             <DialogTitle>Process Return — {detail?.invoiceNumber}</DialogTitle>
             <DialogDescription>
-              Select quantities to return. Stock will be restored in the demo dataset.
+              Select quantities to return. Stock will be restored automatically.
             </DialogDescription>
           </DialogHeader>
           <div className="max-h-64 space-y-2 overflow-y-auto">

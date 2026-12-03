@@ -29,7 +29,7 @@ export function Sidebar() {
   );
 
   useEffect(() => {
-    void services.admin.stores().then(setStores);
+    void services.admin.stores().then(setStores).catch(() => undefined);
   }, []);
 
   const currentStore = stores.find((s) => s.id === storeId) ?? stores[0];
@@ -68,7 +68,7 @@ export function Sidebar() {
                   onClick={() => {
                     setStoreId(s.id);
                     localStorage.setItem(STORE_KEY, s.id);
-                    toast.success('Store switched', `${s.name} — demo session`);
+                    toast.success('Store switched', s.name);
                   }}
                 >
                   <span className="flex-1 truncate">{s.name}</span>

@@ -121,29 +121,31 @@ export function TerminalsPage() {
     [storeName],
   );
 
-  const addTerminal = () => {
+  const addTerminal = async () => {
     if (!form.name.trim() || !form.code.trim() || !form.storeId) {
       toast.error('Name, code and store are required');
       return;
     }
-    const t: Terminal = {
-      id: `term-local-${Date.now()}`,
-      name: form.name.trim(),
-      code: form.code.trim(),
-      storeId: form.storeId,
-      status: 'offline',
-    };
-    setTerminals((list) => [...list, t]);
-    toast.success('Terminal saved locally', 'Demo only — no backend persistence.');
-    setDialogOpen(false);
-    setForm({ name: '', code: '', storeId: stores[0]?.id ?? '' });
+    try {
+      await services.admin.createTerminal({
+        name: form.name.trim(),
+        code: form.code.trim(),
+        storeId: form.storeId,
+      });
+      toast.success('Terminal created', `${form.name.trim()} is ready.`);
+      setDialogOpen(false);
+      setForm({ name: '', code: '', storeId: stores[0]?.id ?? '' });
+      void load();
+    } catch (err) {
+      toast.error('Failed to create terminal', err instanceof Error ? err.message : undefined);
+    }
   };
 
   return (
     <div className="page-container">
       <PageHeader
         title="Terminals"
-        description="POS terminals and their connectivity status. Demo data — changes are local only."
+        description="POS terminals and their connectivity status."
         actions={
           <Button
             size="sm"
@@ -197,7 +199,7 @@ export function TerminalsPage() {
           <DialogHeader>
             <DialogTitle>Add Terminal</DialogTitle>
             <DialogDescription>
-              Registers a local demo terminal — not persisted to a backend.
+              Registers a new terminal on the selected store.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2">
@@ -242,7 +244,7 @@ export function TerminalsPage() {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={addTerminal}>Save (demo)</Button>
+            <Button onClick={addTerminal}>Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

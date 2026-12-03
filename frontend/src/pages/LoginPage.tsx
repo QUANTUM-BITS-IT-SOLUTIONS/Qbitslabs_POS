@@ -1,30 +1,23 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Lock, Store, User as UserIcon } from 'lucide-react';
 import type { User } from '@/shared';
 import { services } from '@/services';
 import { useAuthStore } from '@/stores/authStore';
-import { API_ENABLED, setTokens } from '@/lib/api';
+import { setTokens } from '@/lib/api';
 import { toast } from '@/stores/uiStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 
 export function LoginPage() {
   const setUser = useAuthStore((s) => s.setUser);
   const navigate = useNavigate();
-  const [users, setUsers] = useState<User[]>([]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    // Staff chips need the users endpoint, which requires auth — demo mode only.
-    if (!API_ENABLED) void services.admin.users().then(setUsers);
-  }, []);
 
   const signIn = (u: User) => {
     setUser(u);
@@ -71,7 +64,7 @@ export function LoginPage() {
               experience.
             </p>
           </div>
-          <p className="text-xs text-white/50">Demo build · local data only</p>
+          <p className="text-xs text-white/50">Qbitslabs POS</p>
         </div>
 
         {/* Sign-in card */}
@@ -124,32 +117,6 @@ export function LoginPage() {
               </Button>
             </form>
 
-            {!API_ENABLED && (
-              <div className="mt-5">
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Demo staff — tap to autofill
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {users.slice(0, 6).map((u) => (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => {
-                        setEmail(u.email);
-                        setPassword('demo1234');
-                        setError('');
-                      }}
-                      className="rounded-full border px-2.5 py-1 text-xs transition-colors hover:border-primary hover:bg-accent"
-                    >
-                      {u.name.split(' ')[0]} · {u.role}
-                    </button>
-                  ))}
-                </div>
-                <Badge variant="secondary" className="mt-3">
-                  Demo build — any password ≥ 4 characters works
-                </Badge>
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>

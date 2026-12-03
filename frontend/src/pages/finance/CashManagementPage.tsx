@@ -41,7 +41,7 @@ function isOutflow(type: CashMovement['type']): boolean {
   return type === 'expense' || type === 'withdrawal' || type === 'closing';
 }
 
-// Movements are stored signed in the mock DB, but normalise to direction-by-type
+// Movements are stored signed, but normalise to direction-by-type
 // so display and totals are correct regardless of stored sign.
 function signedAmount(m: CashMovement): number {
   const abs = Math.abs(m.amount);
@@ -147,7 +147,7 @@ export function CashManagementPage() {
     setSaving(true);
     try {
       await services.finance.setOpeningCash(date, amount);
-      toast.success('Opening cash set', `${formatCurrency(amount)} for ${formatDate(date)} (demo)`);
+      toast.success('Opening cash set', `${formatCurrency(amount)} for ${formatDate(date)}`);
       setDialogOpen(false);
       setOpeningInput('');
     } catch {
@@ -161,7 +161,7 @@ export function CashManagementPage() {
     <div className="page-container">
       <PageHeader
         title="Cash Management"
-        description={`Cash drawer movements for ${formatDate(date)}. Demo data only.`}
+        description={`Cash drawer movements for ${formatDate(date)}.`}
         actions={
           <Button
             variant="outline"
@@ -188,7 +188,7 @@ export function CashManagementPage() {
           />
         </div>
         <p className="pb-2 text-xs text-muted-foreground">
-          Expected closing is computed from demo cash movements for the selected date.
+          Expected closing is computed from cash movements for the selected date.
         </p>
       </div>
 
@@ -223,7 +223,7 @@ export function CashManagementPage() {
           label="Expected closing"
           value={formatCurrency(summary.expected)}
           icon={Landmark}
-          hint="Opening + in − out (demo)"
+          hint="Opening + in − out"
         />
       </div>
 
@@ -240,8 +240,7 @@ export function CashManagementPage() {
           <DialogHeader>
             <DialogTitle>Set Opening Cash</DialogTitle>
             <DialogDescription>
-              Set the cash float for {formatDate(date)}. Demo configuration — not persisted to a
-              real ledger.
+              Set the cash float for {formatDate(date)}.
             </DialogDescription>
           </DialogHeader>
           <div className="py-2">

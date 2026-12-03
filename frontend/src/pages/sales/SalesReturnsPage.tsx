@@ -114,7 +114,7 @@ export function SalesReturnsPage() {
     <div className="page-container">
       <PageHeader
         title="Returns & Refunds"
-        description="Demo register of processed sale returns. Returned stock is restored automatically."
+        description="Register of processed sale returns. Returned stock is restored automatically."
       />
 
       <DataTable
@@ -143,7 +143,7 @@ export function SalesReturnsPage() {
 
               <div className="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">Restock note:</span> quantities on
-                this return were added back to demo stock when the return was processed.
+                this return were added back to stock when the return was processed.
               </div>
 
               <div className="max-h-64 overflow-y-auto rounded-md border">

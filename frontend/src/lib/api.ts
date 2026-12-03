@@ -1,6 +1,7 @@
 // Centralized API client for the Qbitslabs backend.
 // Base URL comes from VITE_API_URL (e.g. http://localhost:3000/api/v1).
-// When unset, HTTP services are disabled and the app falls back to mocks.
+
+import { useDataStore } from '@/stores/dataStore';
 
 export const API_URL: string | undefined = import.meta.env.VITE_API_URL;
 export const API_ENABLED = Boolean(API_URL);
@@ -91,6 +92,9 @@ async function request<T>(
     throw new ApiError(res.status, body, msg);
   }
   const env = body as Envelope<T>;
+  if (options.method && options.method !== 'GET') {
+    useDataStore.getState().bump();
+  }
   return { data: env.data, meta: env.meta };
 }
 

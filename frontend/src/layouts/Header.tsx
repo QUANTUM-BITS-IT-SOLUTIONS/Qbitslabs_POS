@@ -149,7 +149,7 @@ function NotificationCenter() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    void services.admin.notifications().then(setItems);
+    void services.admin.notifications().then(setItems).catch(() => undefined);
   }, [version]);
 
   const unread = items.filter((n) => !n.read).length;
@@ -229,7 +229,7 @@ function TerminalChip() {
   const [terminals, setTerminals] = useState<Terminal[]>([]);
 
   useEffect(() => {
-    void services.admin.terminals().then(setTerminals);
+    void services.admin.terminals().then(setTerminals).catch(() => undefined);
   }, []);
 
   const term = terminals.find((t) => t.id === terminalId) ?? terminals[0];
@@ -263,7 +263,7 @@ function UserMenu() {
   const terminalId = useAuthStore((s) => s.terminalId);
 
   useEffect(() => {
-    void services.admin.terminals().then(setTerminals);
+    void services.admin.terminals().then(setTerminals).catch(() => undefined);
   }, []);
 
   const initials = (user?.name ?? 'U')
@@ -334,7 +334,7 @@ function UserMenu() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Profile</DialogTitle>
-            <DialogDescription>Signed-in user details (demo session).</DialogDescription>
+            <DialogDescription>Signed-in user details.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 text-sm">
             <div className="flex items-center gap-3">
@@ -372,8 +372,7 @@ function UserMenu() {
           <DialogHeader>
             <DialogTitle>Sign out?</DialogTitle>
             <DialogDescription>
-              This clears the current demo session. There is no login screen in the demo build —
-              reload the app to restore the default user.
+              This ends your current session. You will need to sign in again to continue.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

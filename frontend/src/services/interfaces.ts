@@ -20,9 +20,8 @@ import type {
 } from '@/shared';
 
 // ─── Service interfaces ──────────────────────────────────────────────────────
-// UI components depend ONLY on these interfaces. Mock implementations live in
-// src/services/mock/ and can be swapped for HTTP-backed implementations in
-// Phase 2 without touching UI code.
+// UI components depend ONLY on these interfaces. Implementations are HTTP-backed
+// (src/services/http/) against the live Qbitslabs API.
 
 export interface ProductQuery {
   search?: string;
@@ -219,8 +218,16 @@ export interface AuthService {
 
 export interface AdminService {
   users(): Promise<User[]>;
+  createUser(input: {
+    name: string;
+    email: string;
+    password: string;
+    roleIds?: string[];
+  }): Promise<User>;
+  updateUser(id: string, input: { status?: 'active' | 'inactive' }): Promise<User>;
   roles(): Promise<Role[]>;
   terminals(): Promise<Terminal[]>;
+  createTerminal(input: { name: string; code: string; storeId: string }): Promise<Terminal>;
   stores(): Promise<Store[]>;
   notifications(): Promise<Notification[]>;
   markNotificationRead(id: string): Promise<void>;

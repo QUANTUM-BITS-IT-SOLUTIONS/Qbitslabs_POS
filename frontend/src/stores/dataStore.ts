@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-// Bumped by mock services whenever in-memory demo data mutates, so pages that
+// Bumped by the API client whenever a mutation succeeds, so pages that
 // subscribed via useDataVersion re-render with fresh data.
 interface DataState {
   version: number;

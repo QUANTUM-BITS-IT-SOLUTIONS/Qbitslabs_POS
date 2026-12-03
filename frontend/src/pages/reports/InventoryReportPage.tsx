@@ -141,7 +141,7 @@ export function InventoryReportPage() {
 
   const exportCsv = () => {
     const rows: (string | number)[][] = [
-      ['Inventory Report (demo data)'],
+      ['Inventory Report'],
       [],
       ['Product', 'SKU', 'Stock', 'Selling Price', 'Stock Value', 'Cost Value', 'Margin %'],
       ...items.map((p) => [
@@ -164,7 +164,7 @@ export function InventoryReportPage() {
     <div className="page-container">
       <PageHeader
         title="Inventory Report"
-        description="Stock valuation and dead-stock analysis. Demo data."
+        description="Stock valuation and dead-stock analysis."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={exportCsv} disabled={loading}>

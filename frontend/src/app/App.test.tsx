@@ -6,7 +6,7 @@ import App from '@/app/App';
 import { useAuthStore } from '@/stores/authStore';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
-const demoUser = {
+const testUser = {
   id: 'user-1',
   name: 'Aarav Sharma',
   email: 'aarav@qbitslabs.in',
@@ -16,7 +16,7 @@ const demoUser = {
 };
 
 beforeEach(() => {
-  useAuthStore.setState({ user: demoUser });
+  useAuthStore.setState({ user: testUser });
 });
 
 function renderApp(route = '/') {
@@ -33,13 +33,13 @@ describe('App routing', () => {
   it('renders dashboard at /', async () => {
     renderApp('/');
     await waitFor(() => expect(document.querySelector('.page-container')).toBeTruthy());
-    expect(screen.getAllByText(/Demo data/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Dashboard|Sales|Overview/i).length).toBeGreaterThan(0);
   });
 
   it('renders POS billing at /pos', async () => {
     renderApp('/pos');
     await waitFor(() =>
-      expect(document.body.textContent).toMatch(/Demo billing|Complete Sale|Bill/i),
+      expect(document.body.textContent).toMatch(/Complete Sale|Bill|POS/i),
     );
   });
 
@@ -55,6 +55,6 @@ describe('App routing', () => {
       expect(screen.getAllByRole('link', { name: /POS Billing/i }).length).toBeGreaterThan(0),
     );
     await user.click(screen.getAllByRole('link', { name: /POS Billing/i })[0]);
-    await waitFor(() => expect(document.body.textContent).toMatch(/Complete Sale|Demo billing/i));
+    await waitFor(() => expect(document.body.textContent).toMatch(/Complete Sale|Bill|POS/i));
   });
 });

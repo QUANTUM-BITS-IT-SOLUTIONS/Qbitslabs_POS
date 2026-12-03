@@ -33,14 +33,12 @@ import { formatDateTime } from '@/lib/utils';
 
 export function UsersPage() {
   const dataVersion = useDataVersion();
-  // Local editable copies — admin service has no create/update, so mutations
-  // are demo-only and live in component state.
   const [users, setUsers] = useState<User[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', role: '', status: 'active' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', roleId: '' });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,7 +46,7 @@ export function UsersPage() {
       const [u, r] = await Promise.all([services.admin.users(), services.admin.roles()]);
       setUsers(u);
       setRoles(r);
-      setForm((f) => (f.role ? f : { ...f, role: r[0]?.name ?? '' }));
+      setForm((f) => (f.roleId ? f : { ...f, roleId: r[0]?.id ?? '' }));
     } catch {
       toast.error('Failed to load users & roles');
     } finally {
@@ -106,43 +104,48 @@ export function UsersPage() {
     [],
   );
 
-  const addUser = () => {
-    if (!form.name.trim() || !form.email.trim() || !form.role) {
-      toast.error('Name, email and role are required');
+  const addUser = async () => {
+    if (!form.name.trim() || !form.email.trim() || !form.roleId || form.password.length < 8) {
+      toast.error('Name, email, role and a password (min 8 chars) are required');
       return;
     }
-    const user: User = {
-      id: `user-local-${Date.now()}`,
-      name: form.name.trim(),
-      email: form.email.trim(),
-      role: form.role,
-      status: form.status === 'active' ? 'active' : 'inactive',
-    };
-    setUsers((u) => [...u, user]);
-    toast.success('User saved locally', 'Demo only — changes are not persisted to a backend.');
-    setDialogOpen(false);
-    setForm({ name: '', email: '', role: roles[0]?.name ?? '', status: 'active' });
+    try {
+      await services.admin.createUser({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        roleIds: [form.roleId],
+      });
+      toast.success('User created', `${form.name.trim()} can now sign in.`);
+      setDialogOpen(false);
+      setForm({ name: '', email: '', password: '', roleId: roles[0]?.id ?? '' });
+      void load();
+    } catch (err) {
+      toast.error('Failed to create user', err instanceof Error ? err.message : undefined);
+    }
   };
 
-  const toggleStatus = (u: User) => {
-    setUsers((list) =>
-      list.map((x) =>
-        x.id === u.id ? { ...x, status: x.status === 'active' ? 'inactive' : 'active' } : x,
-      ),
-    );
-    toast.info('Status updated locally', 'Demo only — not persisted.');
+  const toggleStatus = async (u: User) => {
+    const next = u.status === 'active' ? 'inactive' : 'active';
+    try {
+      await services.admin.updateUser(u.id, { status: next });
+      toast.info('Status updated', `${u.name} is now ${next}.`);
+      void load();
+    } catch (err) {
+      toast.error('Failed to update user', err instanceof Error ? err.message : undefined);
+    }
   };
 
   return (
     <div className="page-container">
       <PageHeader
         title="Users & Roles"
-        description="Manage staff access. Changes here are local demo state only — no backend persistence yet."
+        description="Manage staff access, roles and permissions."
         actions={
           <Button
             size="sm"
             onClick={() => {
-              setForm((f) => ({ ...f, role: f.role || roles[0]?.name || '' }));
+              setForm((f) => ({ ...f, roleId: f.roleId || roles[0]?.id || '' }));
               setDialogOpen(true);
             }}
           >
@@ -174,7 +177,7 @@ export function UsersPage() {
             emptyTitle="No users"
           />
           <p className="mt-2 text-xs text-muted-foreground">
-            Click a row to toggle active/inactive (local demo state).
+            Click a row to toggle active/inactive.
           </p>
         </TabsContent>
 
@@ -224,7 +227,7 @@ export function UsersPage() {
           <DialogHeader>
             <DialogTitle>Add User</DialogTitle>
             <DialogDescription>
-              Creates a local demo user only — nothing is persisted to a backend.
+              Creates a new staff account. The user can sign in immediately with the password below.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2">
@@ -245,40 +248,32 @@ export function UsersPage() {
                 placeholder="name@qbitslabs.in"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="mb-1 text-xs">Role</Label>
-                <Select
-                  value={form.role}
-                  onValueChange={(v) => setForm((f) => ({ ...f, role: v }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roles.map((r) => (
-                      <SelectItem key={r.id} value={r.name}>
-                        {r.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="mb-1 text-xs">Status</Label>
-                <Select
-                  value={form.status}
-                  onValueChange={(v) => setForm((f) => ({ ...f, status: v }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <div>
+              <Label className="mb-1 text-xs">Password</Label>
+              <Input
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                placeholder="Minimum 8 characters"
+              />
+            </div>
+            <div>
+              <Label className="mb-1 text-xs">Role</Label>
+              <Select
+                value={form.roleId}
+                onValueChange={(v) => setForm((f) => ({ ...f, roleId: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select role" />
+                </SelectTrigger>
+                <SelectContent>
+                  {roles.map((r) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <DialogFooter>
@@ -287,7 +282,7 @@ export function UsersPage() {
             </Button>
             <Button onClick={addUser}>
               <Plus className="mr-1.5 h-4 w-4" />
-              Save (demo)
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>

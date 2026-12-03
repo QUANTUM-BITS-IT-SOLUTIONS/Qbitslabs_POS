@@ -102,7 +102,7 @@ export function SupplierReportPage() {
 
   const exportCsv = () => {
     const rows: (string | number)[][] = [
-      ['Top Suppliers (demo data)'],
+      ['Top Suppliers'],
       [],
       ['Name', 'Code', 'Phone', 'Purchases', 'Payable', 'Last Purchase', 'Status'],
       ...top.map((s) => [
@@ -123,7 +123,7 @@ export function SupplierReportPage() {
     <div className="page-container">
       <PageHeader
         title="Supplier Report"
-        description="Supplier base and payable balances. Demo data."
+        description="Supplier base and payable balances."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={exportCsv} disabled={loading}>
@@ -156,7 +156,7 @@ export function SupplierReportPage() {
                 label="Total suppliers"
                 value={total}
                 icon={Truck}
-                hint="In demo database"
+                hint="Registered suppliers"
               />
               <StatCard
                 label="Active suppliers"
@@ -168,7 +168,7 @@ export function SupplierReportPage() {
                 label="Outstanding payable"
                 value={formatCurrency(payable)}
                 icon={HandCoins}
-                hint="Amounts owed to suppliers (demo)"
+                hint="Amounts owed to suppliers"
               />
             </div>
 

@@ -177,7 +177,7 @@ export function ExpensesPage() {
         amount,
         paymentMethod: form.paymentMethod as PaymentMethod,
       });
-      toast.success('Expense added', `${created.expenseNumber} recorded (demo)`);
+      toast.success('Expense added', `${created.expenseNumber} recorded`);
       setDialogOpen(false);
       resetForm();
       setPage(1);
@@ -202,14 +202,14 @@ export function ExpensesPage() {
       ]),
     ];
     downloadCSV(`expenses-${toISODate(new Date())}.csv`, rows);
-    toast.success('CSV exported', 'Current page of expenses (demo data)');
+    toast.success('CSV exported', 'Current page of expenses');
   };
 
   return (
     <div className="page-container">
       <PageHeader
         title="Expenses"
-        description="Track store expenses by category. All figures are demo data."
+        description="Track store expenses by category."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={exportCsv}>
@@ -232,10 +232,10 @@ export function ExpensesPage() {
 
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard
-          label="Total this month (demo)"
+          label="Total this month"
           value={monthTotal === null ? '—' : formatCurrency(monthTotal)}
           icon={Wallet}
-          hint="Sum of first page — demo approximation"
+          hint="Sum of this page"
         />
         <StatCard label="Filtered records" value={total} hint="Matching current filters" />
         <StatCard
@@ -325,7 +325,7 @@ export function ExpensesPage() {
           <DialogHeader>
             <DialogTitle>Add Expense</DialogTitle>
             <DialogDescription>
-              Record a demo expense. Cash-paid expenses appear in Cash Management.
+              Record an expense. Cash-paid expenses appear in Cash Management.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2">

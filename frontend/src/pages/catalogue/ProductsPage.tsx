@@ -837,7 +837,7 @@ export function ProductsPage() {
         title="Delete product?"
         description={
           deleteTarget
-            ? `This will remove ${deleteTarget.name} from the demo catalogue.`
+            ? `This will remove ${deleteTarget.name} from the catalogue.`
             : undefined
         }
         confirmLabel="Delete"

@@ -17,7 +17,7 @@ import {
 import { toast } from '@/stores/uiStore';
 import { formatDateTime, toISODate } from '@/lib/utils';
 
-const LAST_BACKUP_KEY = 'reynav-demo-last-backup';
+const LAST_BACKUP_KEY = 'qbitslabs-last-backup';
 
 export function BackupSyncPage() {
   const [frequency, setFrequency] = useState('daily');
@@ -46,7 +46,7 @@ export function BackupSyncPage() {
         setLastBackup(now);
         setBackingUp(false);
         toast.success(
-          'Demo backup simulated',
+          'Backup simulated',
           `Backup timestamp recorded for ${formatDateTime(now)} — no real data was backed up.`,
         );
       } else {
@@ -59,8 +59,8 @@ export function BackupSyncPage() {
     <div className="page-container">
       <PageHeader
         title="Backup & Sync"
-        description="Local backup and cloud sync controls. All actions here are demo simulations — no real files or servers are involved."
-        actions={<Badge variant="warning">Demo only</Badge>}
+        description="Local backup and cloud sync controls. Backup actions are simulated — no real files or servers are involved."
+        actions={<Badge variant="warning">Simulation</Badge>}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -70,13 +70,13 @@ export function BackupSyncPage() {
               <HardDriveDownload className="h-4 w-4 text-primary" />
               Local Backup
             </CardTitle>
-            <CardDescription>Create a point-in-time snapshot of demo data.</CardDescription>
+            <CardDescription>Create a point-in-time snapshot of store data.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">
             <div className="rounded-lg border bg-muted/30 px-3 py-2 text-sm">
               <p className="text-xs text-muted-foreground">Last backup</p>
               <p className="font-medium tabular-nums">
-                {lastBackup ? formatDateTime(lastBackup) : 'Never (demo)'}
+                {lastBackup ? formatDateTime(lastBackup) : 'Never'}
               </p>
             </div>
             {backingUp && (
@@ -146,7 +146,7 @@ export function BackupSyncPage() {
                 )
               }
             >
-              Save schedule (demo)
+              Save schedule
             </Button>
           </CardContent>
         </Card>
@@ -157,7 +157,7 @@ export function BackupSyncPage() {
               <CloudOff className="h-4 w-4 text-muted-foreground" />
               Cloud Sync
             </CardTitle>
-            <CardDescription>Sync demo data to a remote server.</CardDescription>
+            <CardDescription>Sync store data to a remote server.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">
             <div className="flex items-center justify-between rounded-lg border px-3 py-2.5">
@@ -192,7 +192,7 @@ export function BackupSyncPage() {
           <div className="grid gap-2 text-sm sm:grid-cols-3">
             <div className="rounded-lg border px-3 py-2">
               <p className="text-xs text-muted-foreground">Last sync</p>
-              <p className="font-medium">Never (demo)</p>
+              <p className="font-medium">Never</p>
             </div>
             <div className="rounded-lg border px-3 py-2">
               <p className="text-xs text-muted-foreground">Pending changes</p>
@@ -202,10 +202,10 @@ export function BackupSyncPage() {
               <p className="text-xs text-muted-foreground">Next scheduled backup</p>
               <p className="font-medium tabular-nums">
                 {frequency === 'daily'
-                  ? `Tomorrow ${toISODate(new Date())} (demo)`
+                  ? `Tomorrow ${toISODate(new Date())}`
                   : frequency === 'weekly'
-                    ? 'Next week (demo)'
-                    : 'Next hour (demo)'}
+                    ? 'Next week'
+                    : 'Next hour'}
               </p>
             </div>
           </div>

@@ -75,10 +75,6 @@
   .page-container {
     @apply mx-auto w-full max-w-[1600px] px-4 py-6 lg:px-6;
   }
-
-  .demo-badge {
-    @apply inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning;
-  }
 }
 
 @layer utilities {

@@ -140,7 +140,7 @@ export function SalesReportPage() {
   const exportCsv = () => {
     if (!data) return;
     const rows: (string | number)[][] = [
-      ['Sales Report', `${formatDate(from)} to ${formatDate(to)} (demo data)`],
+      ['Sales Report', `${formatDate(from)} to ${formatDate(to)}`],
       [],
       ['Date', 'Sales', 'Orders'],
       ...data.trend.map((t) => [formatDate(t.date), t.sales, t.orders]),
@@ -157,7 +157,7 @@ export function SalesReportPage() {
     <div className="page-container">
       <PageHeader
         title="Sales Report"
-        description={`Sales performance for ${formatDate(from)} → ${formatDate(to)}. Demo data.`}
+        description={`Sales performance for ${formatDate(from)} → ${formatDate(to)}.`}
         actions={
           <>
             <DateRangePicker preset={preset} from={from} to={to} onChange={onRange} />
@@ -195,7 +195,7 @@ export function SalesReportPage() {
                 icon={TrendingUp}
               />
               <StatCard
-                label="Expenses (demo)"
+                label="Expenses"
                 value={formatCurrency(data.expenses)}
                 hint="Recorded in period"
               />

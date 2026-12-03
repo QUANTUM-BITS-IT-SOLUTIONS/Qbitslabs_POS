@@ -102,7 +102,7 @@ export function CustomerReportPage() {
 
   const exportCsv = () => {
     const rows: (string | number)[][] = [
-      ['Top Customers (demo data)'],
+      ['Top Customers'],
       [],
       ['Name', 'Code', 'Phone', 'Purchases', 'Outstanding', 'Last Purchase', 'Status'],
       ...top.map((c) => [
@@ -123,7 +123,7 @@ export function CustomerReportPage() {
     <div className="page-container">
       <PageHeader
         title="Customer Report"
-        description="Customer base and outstanding balances. Demo data."
+        description="Customer base and outstanding balances."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={exportCsv} disabled={loading}>
@@ -156,7 +156,7 @@ export function CustomerReportPage() {
                 label="Total customers"
                 value={total}
                 icon={Users}
-                hint="In demo database"
+                hint="Registered customers"
               />
               <StatCard
                 label="Active customers"
@@ -167,7 +167,7 @@ export function CustomerReportPage() {
                 label="Outstanding receivable"
                 value={formatCurrency(outstanding)}
                 icon={Wallet}
-                hint="Customer khata balances (demo)"
+                hint="Customer khata balances"
               />
             </div>
 

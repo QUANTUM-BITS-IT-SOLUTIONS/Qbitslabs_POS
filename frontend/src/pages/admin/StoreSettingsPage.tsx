@@ -145,7 +145,7 @@ export function StoreSettingsPage() {
           <CardHeader>
             <CardTitle className="text-base">Store Profile</CardTitle>
             <CardDescription>
-              Identity shown on invoices and reports (demo store: {store?.name ?? '—'}).
+              Identity shown on invoices and reports (current store: {store?.name ?? '—'}).
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">

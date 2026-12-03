@@ -1,11 +1,14 @@
 import type {
   Brand,
+  CashMovement,
   Category,
   Customer,
+  DayClosing,
   Expense,
   Invoice,
   InvoiceLine,
   KhataEntry,
+  Notification,
   PaymentMethod,
   Product,
   PurchaseOrder,
@@ -396,5 +399,43 @@ export function apiStoreToDomain(s: AnyObj): Store {
     phone: str(s.phone) ?? '',
     gstin: str(s.gstin) ?? '',
     currency: str(s.currency) ?? 'INR',
+  };
+}
+
+export function apiCashMovementToDomain(m: AnyObj): CashMovement {
+  return {
+    id: String(m.id),
+    type: (m.type as CashMovement['type']) ?? 'sale',
+    amount: num(m.amount),
+    description: String(m.description ?? ''),
+    createdAt: String(m.createdAt ?? ''),
+  };
+}
+
+export function apiDayClosingToDomain(d: AnyObj): DayClosing {
+  return {
+    id: d.id ? String(d.id) : '',
+    storeId: String(d.storeId ?? ''),
+    date: String(d.date ?? ''),
+    openingCash: num(d.openingCash),
+    expectedCash: num(d.expectedCash),
+    actualCash: num(d.actualCash),
+    difference: num(d.difference),
+    totalSales: num(d.totalSales),
+    totalExpenses: num(d.totalExpenses),
+    status: (d.status as DayClosing['status']) ?? 'open',
+    closedBy: str(d.closedBy),
+    closedAt: str(d.closedAt),
+  };
+}
+
+export function apiNotificationToDomain(n: AnyObj): Notification {
+  return {
+    id: String(n.id),
+    title: String(n.title ?? ''),
+    body: String(n.body ?? ''),
+    type: (n.type as Notification['type']) ?? 'info',
+    read: Boolean(n.read),
+    createdAt: String(n.createdAt ?? ''),
   };
 }

@@ -1,6 +1,5 @@
 // ─── Qbitslabs POS domain types ─────────────────────────────────────────────────
-// Local copy (frontend owns its domain types — decoupled from backend in Phase 2).
-// All data served by mock services is clearly demonstration data.
+// Frontend domain types, mapped from the live Qbitslabs API by src/services/http/mappers.ts.
 
 export type ID = string;
 

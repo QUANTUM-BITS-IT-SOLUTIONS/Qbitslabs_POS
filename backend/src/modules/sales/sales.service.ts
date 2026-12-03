@@ -219,6 +219,24 @@ export class SalesService {
         }
 
         if (storeId) {
+          const cashPaid = dto.payments
+            .filter((p) => p.method === 'cash')
+            .reduce((s, p) => s.add(new Prisma.Decimal(p.amount)), new Prisma.Decimal(0));
+          if (cashPaid.gt(0)) {
+            await tx.cashMovement.create({
+              data: {
+                storeId,
+                type: 'sale',
+                amount: cashPaid,
+                description: `Sale ${invoiceNumber}`,
+                referenceId: sale.id,
+                createdById: user.id,
+              },
+            });
+          }
+        }
+
+        if (storeId) {
           for (const li of lineItems) {
             const pid = li.input.productId;
             if (!pid) continue;
@@ -311,6 +329,7 @@ export class SalesService {
 
     return this.prisma.$transaction(async (tx) => {
       await tx.sale.update({ where: { id }, data: { status: 'cancelled' } });
+      await tx.cashMovement.deleteMany({ where: { referenceId: sale.id, type: 'sale' } });
 
       if (sale.storeId) {
         for (const item of sale.items) {

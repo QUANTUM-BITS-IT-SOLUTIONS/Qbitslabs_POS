@@ -214,7 +214,7 @@ export function StockOverviewPage() {
     <div className="page-container">
       <PageHeader
         title="Stock Overview"
-        description="Current inventory levels, thresholds and valuation across the demo catalogue."
+        description="Current inventory levels, thresholds and valuation."
       />
 
       {summaryLoading ? (

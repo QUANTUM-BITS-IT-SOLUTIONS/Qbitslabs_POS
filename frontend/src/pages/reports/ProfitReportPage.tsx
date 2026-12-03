@@ -139,7 +139,7 @@ export function ProfitReportPage() {
 
   const exportCsv = () => {
     const csvRows: (string | number)[][] = [
-      ['Profit Report', `${formatDate(from)} to ${formatDate(to)} (demo data)`],
+      ['Profit Report', `${formatDate(from)} to ${formatDate(to)}`],
       [],
       ['Category', 'Revenue', 'Cost (est.)', 'Profit', 'Margin %'],
       ...rows.map((r) => [r.category, r.revenue, r.cost, r.profit, r.margin]),
@@ -152,7 +152,7 @@ export function ProfitReportPage() {
     <div className="page-container">
       <PageHeader
         title="Profit Report"
-        description={`Profitability for ${formatDate(from)} → ${formatDate(to)}. Demo estimates, not accounting figures.`}
+        description={`Profitability for ${formatDate(from)} → ${formatDate(to)}.`}
         actions={
           <>
             <DateRangePicker preset={preset} from={from} to={to} onChange={onRange} />
@@ -182,7 +182,7 @@ export function ProfitReportPage() {
                 label="Gross profit"
                 value={formatCurrency(grossProfit)}
                 icon={TrendingUp}
-                hint="Revenue − tax − cost (demo)"
+                hint="Revenue − tax − cost"
               />
               <StatCard
                 label="Profit margin"
@@ -226,7 +226,7 @@ export function ProfitReportPage() {
             <h2 className="mb-2 text-sm font-semibold">Revenue vs cost vs profit by category</h2>
             <DataTable columns={columns} data={rows} dense emptyTitle="No data in period" />
             <p className="mt-2 text-xs text-muted-foreground">
-              Cost is estimated as revenue minus reported profit per category (demo approximation).
+              Cost is estimated as revenue minus reported profit per category.
             </p>
           </>
         )}

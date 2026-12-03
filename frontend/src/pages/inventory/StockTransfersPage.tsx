@@ -243,7 +243,7 @@ export function StockTransfersPage() {
         toStoreId: form.toStoreId,
         quantity,
       });
-      toast.success('Transfer created', `${created.transferNumber} is pending (demo)`);
+      toast.success('Transfer created', `${created.transferNumber} is pending`);
       setDialogOpen(false);
     } catch {
       toast.error('Failed to create transfer');
@@ -256,7 +256,7 @@ export function StockTransfersPage() {
     <div className="page-container">
       <PageHeader
         title="Stock Transfers"
-        description="Move stock between demo stores. Transfers start pending and can be received manually."
+        description="Move stock between stores. Transfers start pending and can be received manually."
         actions={
           <Button onClick={openCreate}>
             <Plus className="mr-1.5 h-4 w-4" />
@@ -289,7 +289,7 @@ export function StockTransfersPage() {
           <DialogHeader>
             <DialogTitle>New Stock Transfer</DialogTitle>
             <DialogDescription>
-              Demo inter-store movement. Status is created as pending automatically.
+              Inter-store movement. Status is created as pending automatically.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2 sm:grid-cols-2">

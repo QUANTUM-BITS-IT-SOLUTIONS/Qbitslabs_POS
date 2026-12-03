@@ -126,7 +126,7 @@ export function HardwareSettingsPage() {
 
   const saveSection = (s: Section) => {
     toast.success(
-      'Demo setting saved',
+      'Setting saved locally',
       `${s.title} configuration is stored locally only — no hardware was contacted.`,
     );
   };
@@ -136,13 +136,13 @@ export function HardwareSettingsPage() {
       <PageHeader
         title="Hardware Settings"
         description="Configure receipt printer, scanner, scale, cash drawer and customer display."
-        actions={<Badge variant="warning">Not connected — demo configuration</Badge>}
+        actions={<Badge variant="warning">Not connected — local configuration</Badge>}
       />
 
       <div className="mb-4 flex items-start gap-2 rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          No hardware is connected in Phase 1. These settings are a demo configuration preview —
+          No hardware is connected yet. These settings are a local configuration preview —
           they do not communicate with any physical device and are not persisted.
         </span>
       </div>

@@ -64,19 +64,33 @@ export class ExpensesService {
     });
     if (!category) throw new NotFoundException('Expense category not found');
     const expenseNumber = await this.generateNumber();
-    return this.prisma.expense.create({
+    const storeId = dto.storeId ?? user.storeId;
+    const expense = await this.prisma.expense.create({
       data: {
         expenseNumber,
         categoryId: dto.categoryId,
         description: dto.description,
         amount: dto.amount,
         paymentMethod: dto.paymentMethod,
-        storeId: dto.storeId ?? user.storeId,
+        storeId,
         terminalId: dto.terminalId,
         createdById: user.id,
       },
       include: { category: { select: { id: true, name: true } } },
     });
+    if (dto.paymentMethod === 'cash' && storeId) {
+      await this.prisma.cashMovement.create({
+        data: {
+          storeId,
+          type: 'expense',
+          amount: new Prisma.Decimal(dto.amount).neg(),
+          description: `Expense ${expenseNumber}`,
+          referenceId: expense.id,
+          createdById: user.id,
+        },
+      });
+    }
+    return expense;
   }
 
   async update(id: string, dto: UpdateExpenseDto) {
@@ -97,7 +111,10 @@ export class ExpensesService {
 
   async remove(id: string) {
     await this.getById(id);
-    await this.prisma.expense.delete({ where: { id } });
+    await this.prisma.$transaction([
+      this.prisma.cashMovement.deleteMany({ where: { referenceId: id, type: 'expense' } }),
+      this.prisma.expense.delete({ where: { id } }),
+    ]);
     return { ok: true };
   }
 
