@@ -1,4 +1,4 @@
-# REYNAV POS
+# QBITS POS
 
 Premium retail **Point of Sale & Retail Management** web application by **Qbits** —
 dry fruits, chocolates, mithai & gifting store.
