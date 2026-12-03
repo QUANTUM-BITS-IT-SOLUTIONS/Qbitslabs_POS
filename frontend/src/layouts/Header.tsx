@@ -395,7 +395,9 @@ export function Header() {
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/50 bg-white/55 px-4 shadow-sm shadow-indigo-950/5 backdrop-blur-xl lg:pl-6">
       <Breadcrumbs />
       <div className="ml-auto flex items-center gap-1.5">
-        <GlobalSearch />
+        <div className="hidden w-full max-w-xs md:block">
+          <GlobalSearch />
+        </div>
         {/* Terminal status */}
         <TerminalChip />
         <div className="hidden items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs text-muted-foreground md:flex">

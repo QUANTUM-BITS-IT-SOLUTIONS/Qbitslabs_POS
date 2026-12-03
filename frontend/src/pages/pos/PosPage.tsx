@@ -12,10 +12,12 @@ import {
   Barcode,
   Banknote,
   CheckCircle2,
+  ChevronUp,
   Minus,
   PauseCircle,
   Plus,
   Printer,
+  ReceiptText,
   RotateCcw,
   Search,
   Trash2,
@@ -116,9 +118,17 @@ export function PosPage() {
   const [newCustSaving, setNewCustSaving] = useState(false);
   const pendingCheckout = useRef(false);
   const [billDiscountInput, setBillDiscountInput] = useState('');
+  const [billOpen, setBillOpen] = useState(false);
+  const prevLineCount = useRef(0);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const totals = useMemo(() => computeTotals(lines, billDiscount), [lines, billDiscount]);
+
+  // Auto-open the bill sheet on small screens when the first item is added.
+  useEffect(() => {
+    if (lines.length > 0 && prevLineCount.current === 0) setBillOpen(true);
+    prevLineCount.current = lines.length;
+  }, [lines.length]);
 
   // Debounce search term.
   useEffect(() => {
@@ -429,7 +439,43 @@ export function PosPage() {
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,40%)]">
+      {/* Mobile bill backdrop */}
+      {billOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 xl:hidden"
+          onClick={() => setBillOpen(false)}
+          aria-hidden
+        />
+      )}
+
+      {/* Mobile bill bar — visible below xl, opens the bill sheet */}
+      <button
+        type="button"
+        onClick={() => setBillOpen((v) => !v)}
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t bg-card px-4 py-3 shadow-lg xl:hidden',
+          billOpen && 'hidden',
+        )}
+        aria-label="Open current bill"
+      >
+        <span className="flex items-center gap-2 text-sm font-medium">
+          <span className="relative">
+            <ReceiptText className="h-5 w-5 text-primary" />
+            {totals.itemCount > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+                {totals.itemCount}
+              </span>
+            )}
+          </span>
+          {totals.itemCount > 0 ? `${totals.itemCount} item${totals.itemCount === 1 ? '' : 's'}` : 'Bill is empty'}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="text-base font-bold tabular-nums">{formatCurrency(totals.grandTotal)}</span>
+          <ChevronUp className="h-4 w-4 text-muted-foreground" />
+        </span>
+      </button>
+
+      <div className="grid gap-4 pb-24 xl:grid-cols-[minmax(0,1fr)_minmax(380px,40%)] xl:pb-0">
         {/* ── LEFT: product area ─────────────────────────────────── */}
         <div className="flex min-w-0 flex-col gap-3">
           <div className="relative">
@@ -582,8 +628,15 @@ export function PosPage() {
           )}
         </div>
 
-        {/* ── RIGHT: bill panel ──────────────────────────────────── */}
-        <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card xl:sticky xl:top-4 xl:max-h-[calc(100vh-8.5rem)]">
+        {/* ── RIGHT: bill panel — inline on xl+, bottom sheet below xl ── */}
+        <div
+          className={cn(
+            'flex min-w-0 flex-col overflow-hidden rounded-t-2xl border bg-card shadow-2xl transition-transform duration-300',
+            'fixed inset-x-0 bottom-0 z-40 max-h-[85dvh]',
+            billOpen ? 'translate-y-0' : 'translate-y-full',
+            'xl:static xl:z-auto xl:max-h-[calc(100vh-8.5rem)] xl:translate-y-0 xl:rounded-lg xl:shadow-none',
+          )}
+        >
           <div className="flex items-center justify-between border-b px-4 py-3">
             <h2 className="text-sm font-semibold">Current Bill</h2>
             <div className="flex items-center gap-1">
@@ -593,6 +646,15 @@ export function PosPage() {
                   <Trash2 className="h-3.5 w-3.5" /> Clear
                 </Button>
               )}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 xl:hidden"
+                onClick={() => setBillOpen(false)}
+                aria-label="Close bill"
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
           </div>
 

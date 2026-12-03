@@ -183,7 +183,7 @@ function MobileMenuButton({ onClick, open }: { onClick: () => void; open: boolea
       data-mobile-menu
       data-open={open}
       onClick={onClick}
-      className="fixed left-3 top-3 z-50 hidden h-9 w-9 items-center justify-center rounded-md border bg-card shadow-sm lg:hidden"
+      className="fixed left-3 top-3 z-50 flex h-9 w-9 items-center justify-center rounded-md border bg-card shadow-sm lg:hidden"
       aria-label="Toggle menu"
     >
       <span className="sr-only">Menu</span>

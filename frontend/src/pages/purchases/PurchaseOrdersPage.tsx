@@ -469,9 +469,9 @@ function NewPurchaseOrderDialog({
             {lines.map((l, i) => (
               <div
                 key={i}
-                className="grid grid-cols-[1fr_72px_96px_72px_28px] items-end gap-2 rounded-md border p-2"
+                className="grid grid-cols-[1fr_1fr_28px] items-end gap-2 rounded-md border p-2 sm:grid-cols-[1fr_72px_96px_72px_28px]"
               >
-                <div className="space-y-1">
+                <div className="col-span-2 space-y-1 sm:col-span-1">
                   <Label className="text-xs text-muted-foreground">Product</Label>
                   <Select value={l.productId} onValueChange={(v) => pickProduct(i, v)}>
                     <SelectTrigger className="h-8">
@@ -521,7 +521,7 @@ function NewPurchaseOrderDialog({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-7"
+                  className="col-span-2 h-8 w-7 justify-self-end sm:col-span-1"
                   disabled={lines.length <= 1}
                   onClick={() => setLines((prev) => prev.filter((_, idx) => idx !== i))}
                 >
