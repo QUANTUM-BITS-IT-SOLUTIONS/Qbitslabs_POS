@@ -274,7 +274,7 @@ export function StockCountsPage() {
         }
       />
 
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <Label className="text-xs text-muted-foreground">Status</Label>
         <Select
           value={statusFilter}
@@ -369,7 +369,7 @@ export function StockCountsPage() {
           </DialogHeader>
 
           {detail && (
-            <div className="max-h-[60vh] overflow-y-auto">
+            <div className="max-h-[60vh] overflow-auto">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card">
                   <tr className="border-b text-left text-xs text-muted-foreground">

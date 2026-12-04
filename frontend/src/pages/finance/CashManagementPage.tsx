@@ -181,7 +181,7 @@ export function CashManagementPage() {
         }
       />
 
-      <div className="mb-4 flex items-end gap-3">
+      <div className="mb-4 flex flex-wrap items-end gap-3">
         <div>
           <Label className="mb-1 text-xs">Date</Label>
           <Input

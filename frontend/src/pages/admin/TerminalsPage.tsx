@@ -217,7 +217,7 @@ export function TerminalsPage() {
                 placeholder="e.g. Front Counter 2"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label className="mb-1 text-xs">Code</Label>
                 <Input

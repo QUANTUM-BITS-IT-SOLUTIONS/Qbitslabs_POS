@@ -346,7 +346,7 @@ export function StockAdjustmentsPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {movementKind === 'adjustment' && (
                 <div>
                   <Label className="mb-1 text-xs">Type</Label>
@@ -364,7 +364,7 @@ export function StockAdjustmentsPage() {
                   </Select>
                 </div>
               )}
-              <div className={movementKind === 'adjustment' ? '' : 'col-span-2'}>
+              <div className={movementKind === 'adjustment' ? '' : 'sm:col-span-2'}>
                 <Label htmlFor="adjust-qty" className="mb-1 text-xs">
                   Quantity
                 </Label>

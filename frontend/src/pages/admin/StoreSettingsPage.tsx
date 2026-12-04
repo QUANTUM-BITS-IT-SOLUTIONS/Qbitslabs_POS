@@ -153,7 +153,7 @@ export function StoreSettingsPage() {
               <Label className="mb-1 text-xs">Store name</Label>
               <Input value={form.name} onChange={(e) => set('name', e.target.value)} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label className="mb-1 text-xs">Store code</Label>
                 <Input value={form.code} onChange={(e) => set('code', e.target.value)} />
@@ -184,7 +184,7 @@ export function StoreSettingsPage() {
             <CardDescription>Defaults applied to new items and invoices.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label className="mb-1 text-xs">Default GST rate</Label>
                 <Select value={form.defaultGstRate} onValueChange={(v) => set('defaultGstRate', v)}>

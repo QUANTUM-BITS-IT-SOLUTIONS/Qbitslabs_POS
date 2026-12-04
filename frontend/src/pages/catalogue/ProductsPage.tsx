@@ -883,7 +883,7 @@ export function ProductsPage() {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3 rounded-lg border p-3 text-sm">
+              <div className="grid grid-cols-1 gap-3 rounded-lg border p-3 text-sm sm:grid-cols-3">
                 <div>
                   <p className="text-xs text-muted-foreground">Purchase</p>
                   <p className="font-medium tabular-nums">
