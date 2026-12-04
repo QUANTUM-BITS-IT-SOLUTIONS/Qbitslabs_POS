@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsIn,
   IsNotEmpty,
@@ -50,9 +51,12 @@ export class CompleteSaleItemDto {
   @ApiPropertyOptional() @IsOptional() @IsString() sku?: string;
   @ApiProperty() @Type(() => Number) @IsNumber() @Min(0.0001) quantity: number;
   @ApiProperty() @Type(() => Number) @IsNumber() @Min(0) unitPrice: number;
-  @ApiPropertyOptional() @Type(() => Number) @IsNumber() @Min(0) discount?: number;
-  @ApiPropertyOptional() @Type(() => Number) @IsNumber() @Min(0) gstRate?: number;
+  @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) discount?: number;
+  @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) gstRate?: number;
   @ApiPropertyOptional() @IsOptional() @IsString() unit?: string;
+  @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) weight?: number;
+  @ApiPropertyOptional() @IsOptional() @IsString() discountReason?: string;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() priceOverride?: boolean;
 }
 
 export class SalePaymentDto {
@@ -71,13 +75,15 @@ export class CompleteSaleDto {
   @ValidateNested({ each: true })
   @Type(() => CompleteSaleItemDto)
   items: CompleteSaleItemDto[];
-  @ApiPropertyOptional() @Type(() => Number) @IsNumber() @Min(0) discountTotal?: number;
-  @ApiPropertyOptional() @Type(() => Number) @IsNumber() @Min(0) taxTotal?: number;
-  @ApiPropertyOptional() @Type(() => Number) @IsNumber() @Min(0) grandTotal?: number;
+  @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) discountTotal?: number;
+  @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) taxTotal?: number;
+  @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(0) grandTotal?: number;
   @ApiProperty({ type: [SalePaymentDto] })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => SalePaymentDto)
   payments: SalePaymentDto[];
   @ApiPropertyOptional() @IsOptional() @IsString() notes?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() clientRef?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() discountReason?: string;
 }

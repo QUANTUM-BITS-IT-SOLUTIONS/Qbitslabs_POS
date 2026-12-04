@@ -5,6 +5,7 @@ import { Landmark, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -59,6 +60,8 @@ export function CashManagementPage() {
   const [saving, setSaving] = useState(false);
   const [openingInput, setOpeningInput] = useState('');
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -68,12 +71,13 @@ export function CashManagementPage() {
       ]);
       setMovements(movs);
       setOpening(open);
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load cash movements');
     } finally {
       setLoading(false);
     }
-  }, [date]);
+  }, [date, reloadKey]);
 
   useEffect(() => {
     void load();
@@ -233,7 +237,9 @@ export function CashManagementPage() {
         loading={loading}
         emptyTitle="No cash movements"
         emptyDescription={`No cash movements recorded for ${formatDate(date)}.`}
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-sm">

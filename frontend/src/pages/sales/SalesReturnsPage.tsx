@@ -4,8 +4,10 @@ import type { Invoice } from '@/shared';
 import { Undo2 } from 'lucide-react';
 import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
+import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -24,6 +26,7 @@ export function SalesReturnsPage() {
   const [rows, setRows] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<Invoice | null>(null);
+  const { error, fail, retry, reloadKey } = useTableError();
 
   useEffect(() => {
     let live = true;
@@ -36,11 +39,17 @@ export function SalesReturnsPage() {
         if (!live) return;
         setRows(r.items.filter((i) => i.type === 'sale_return'));
       })
+      .catch((e) => {
+        if (live) {
+          fail(e);
+          toast.error('Failed to load returns');
+        }
+      })
       .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
-  }, [version]);
+  }, [version, reloadKey, fail]);
 
   const columns = useMemo<ColumnDef<Invoice, unknown>[]>(
     () => [
@@ -125,6 +134,8 @@ export function SalesReturnsPage() {
         emptyDescription="Process a return from Sales History to see it here."
         getRowId={(r) => r.id}
         onRowClick={(r) => void openDetail(r)}
+        error={error}
+        onRetry={retry}
       />
 
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>

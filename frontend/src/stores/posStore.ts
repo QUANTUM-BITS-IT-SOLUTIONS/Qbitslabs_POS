@@ -1,7 +1,8 @@
 import type { Customer, Invoice, InvoiceLine, PaymentMethod, PaymentSplit, Product } from '@/shared';
 import { create } from 'zustand';
-import { toast } from './uiStore';
 import { services } from '@/services';
+import { recordRecent } from '@/lib/posPrefs';
+import { toast } from './uiStore';
 
 export interface CartLine {
   key: string; // unique per line (productId + weight variant)
@@ -18,6 +19,8 @@ export interface CartLine {
   weight?: number; // kg for weight-based items (qty already reflects weight)
   stock: number;
   discount: number; // ₹ off this line
+  discountReason?: string;
+  priceOverride?: boolean; // unitPrice differs from catalogue price
   image?: string;
 }
 
@@ -25,6 +28,8 @@ interface PosState {
   lines: CartLine[];
   customer: Customer | null;
   billDiscount: number; // ₹ off invoice
+  billDiscountReason?: string;
+  clientRef: string; // idempotency key for the current bill
   paymentMethod: PaymentMethod;
   splits: PaymentSplit[];
   lastInvoice: Invoice | null;
@@ -32,8 +37,11 @@ interface PosState {
   updateQuantity: (key: string, qty: number) => void;
   updateWeight: (key: string, weight: number) => void;
   setLineDiscount: (key: string, discount: number) => void;
+  setLineDiscountReason: (key: string, reason: string | undefined) => void;
+  setLinePrice: (key: string, price: number) => void;
   removeLine: (key: string) => void;
   setBillDiscount: (n: number) => void;
+  setBillDiscountReason: (reason: string | undefined) => void;
   clear: () => void;
   setCustomer: (c: Customer | null) => void;
   setPaymentMethod: (m: PaymentMethod) => void;
@@ -46,11 +54,17 @@ interface PosState {
 
 let lineSeq = 0;
 const key = () => `line-${++lineSeq}-${Date.now().toString(36)}`;
+const newClientRef = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `ref-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export const usePosStore = create<PosState>((set, get) => ({
   lines: [],
   customer: null,
   billDiscount: 0,
+  billDiscountReason: undefined,
+  clientRef: newClientRef(),
   paymentMethod: 'cash',
   splits: [],
   lastInvoice: null,
@@ -106,11 +120,35 @@ export const usePosStore = create<PosState>((set, get) => ({
       lines: s.lines.map((l) => (l.key === k ? { ...l, discount: Math.max(0, discount) } : l)),
     })),
 
+  setLineDiscountReason: (k, reason) =>
+    set((s) => ({
+      lines: s.lines.map((l) => (l.key === k ? { ...l, discountReason: reason } : l)),
+    })),
+
+  setLinePrice: (k, price) =>
+    set((s) => ({
+      lines: s.lines.map((l) =>
+        l.key === k && Number.isFinite(price) && price >= 0
+          ? { ...l, unitPrice: Math.round(price * 100) / 100, priceOverride: true }
+          : l,
+      ),
+    })),
+
   removeLine: (k) => set((s) => ({ lines: s.lines.filter((l) => l.key !== k) })),
 
   setBillDiscount: (billDiscount) => set({ billDiscount: Math.max(0, billDiscount) }),
 
-  clear: () => set({ lines: [], customer: null, billDiscount: 0, splits: [] }),
+  setBillDiscountReason: (billDiscountReason) => set({ billDiscountReason }),
+
+  clear: () =>
+    set({
+      lines: [],
+      customer: null,
+      billDiscount: 0,
+      billDiscountReason: undefined,
+      clientRef: newClientRef(),
+      splits: [],
+    }),
 
   setCustomer: (customer) => set({ customer }),
   setPaymentMethod: (paymentMethod) => set({ paymentMethod, splits: [] }),
@@ -151,7 +189,8 @@ export const usePosStore = create<PosState>((set, get) => ({
   },
 
   completeSale: async () => {
-    const { lines, customer, billDiscount, paymentMethod, splits } = get();
+    const { lines, customer, billDiscount, billDiscountReason, clientRef, paymentMethod, splits } =
+      get();
     if (lines.length === 0) {
       toast.warning('Empty bill', 'Add items before checkout.');
       return false;
@@ -181,6 +220,9 @@ export const usePosStore = create<PosState>((set, get) => ({
       discount: l.discount,
       gstRate: l.gstRate,
       total: 0,
+      weight: l.weight,
+      discountReason: l.discountReason,
+      priceOverride: l.priceOverride,
     }));
     const inv = await services.invoices.completeSale({
       type: 'sale',
@@ -192,7 +234,10 @@ export const usePosStore = create<PosState>((set, get) => ({
       taxTotal: totals.taxTotal,
       grandTotal: totals.grandTotal,
       payments,
+      discountReason: billDiscountReason,
+      clientRef,
     });
+    for (const l of lines) recordRecent(l.productId);
     set({
       lastInvoice: inv,
     });
@@ -206,13 +251,23 @@ export const usePosStore = create<PosState>((set, get) => ({
       lines: heldLines,
       customer: heldCustomer,
       billDiscount: 0,
+      billDiscountReason: undefined,
+      clientRef: newClientRef(),
       splits: [],
       paymentMethod: 'cash',
     });
   },
 
   resetAfterSale: () =>
-    set({ lines: [], customer: null, billDiscount: 0, splits: [], paymentMethod: 'cash' }),
+    set({
+      lines: [],
+      customer: null,
+      billDiscount: 0,
+      billDiscountReason: undefined,
+      clientRef: newClientRef(),
+      splits: [],
+      paymentMethod: 'cash',
+    }),
 }));
 
 export interface BillTotals {

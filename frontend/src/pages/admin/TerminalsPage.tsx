@@ -5,6 +5,7 @@ import { MonitorSmartphone, Plus, Store as StoreIcon } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,8 @@ export function TerminalsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({ name: '', code: '', storeId: '' });
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -59,12 +62,13 @@ export function TerminalsPage() {
       setTerminals(t);
       setStores(s);
       setForm((f) => (f.storeId ? f : { ...f, storeId: s[0]?.id ?? '' }));
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load terminals');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     void load();
@@ -192,7 +196,9 @@ export function TerminalsPage() {
         getRowId={(t) => t.id}
         emptyTitle="No terminals"
         emptyDescription="Add a terminal to get started."
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">

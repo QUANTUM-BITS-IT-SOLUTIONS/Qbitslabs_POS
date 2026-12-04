@@ -7,6 +7,7 @@ import { toast } from '@/stores/uiStore';
 import { useDataVersion } from '@/stores/dataStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -68,6 +69,7 @@ export function SalesHistoryPage() {
   const [returnQty, setReturnQty] = useState<Record<string, number>>({});
   const [returnReason, setReturnReason] = useState('');
   const [returning, setReturning] = useState(false);
+  const { error, fail, clear, retry, reloadKey } = useTableError();
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -93,12 +95,19 @@ export function SalesHistoryPage() {
         if (!live) return;
         setRows(r.items);
         setTotal(r.total);
+        clear();
+      })
+      .catch((e) => {
+        if (live) {
+          fail(e);
+          toast.error('Failed to load sales');
+        }
       })
       .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
-  }, [debouncedSearch, from, to, status, page, pageSize]);
+  }, [debouncedSearch, from, to, status, page, pageSize, reloadKey, fail, clear]);
 
   useEffect(() => load(), [load, version]);
 
@@ -299,6 +308,8 @@ export function SalesHistoryPage() {
         }}
         getRowId={(r) => r.id}
         onRowClick={(r) => void openDetail(r)}
+        error={error}
+        onRetry={retry}
       />
 
       {/* Detail dialog */}

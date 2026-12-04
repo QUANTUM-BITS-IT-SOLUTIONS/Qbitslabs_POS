@@ -8,6 +8,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,8 @@ export function SuppliersPage() {
   const [suppliers, setSuppliers] = useState<Supplier[] | null>(null);
   const [addOpen, setAddOpen] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 250);
     return () => clearTimeout(t);
@@ -56,11 +59,14 @@ export function SuppliersPage() {
     let live = true;
     fetchAllSuppliers(debouncedSearch)
       .then((s) => live && setSuppliers(s))
-      .catch(() => live && setSuppliers([]));
+      .catch((e) => {
+        fail(e);
+        live && setSuppliers([])
+      });
     return () => {
       live = false;
     };
-  }, [debouncedSearch, version]);
+  }, [debouncedSearch, version, reloadKey]);
 
   const filtered = useMemo(() => {
     const list = suppliers ?? [];
@@ -176,7 +182,9 @@ export function SuppliersPage() {
         }}
         onRowClick={(s) => navigate(`/parties/suppliers/${s.id}`)}
         getRowId={(s) => s.id}
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <SupplierFormDialog open={addOpen} onOpenChange={setAddOpen} />
     </div>

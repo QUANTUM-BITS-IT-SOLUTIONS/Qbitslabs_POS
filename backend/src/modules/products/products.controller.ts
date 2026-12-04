@@ -8,9 +8,12 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Request } from 'express';
 import { ProductsService } from './products.service';
+import type { AuthUser } from '../../common/guards/jwt-auth.guard';
 import {
   CreateProductBarcodeDto,
   CreateProductDto,
@@ -40,6 +43,20 @@ export class ProductsController {
     return this.products.findByBarcode(code);
   }
 
+  @Get('export')
+  @RequirePermissions('products:read')
+  @ApiOperation({ summary: 'Export all products as JSON for backup/migration' })
+  export() {
+    return this.products.exportAll();
+  }
+
+  @Post('import')
+  @RequirePermissions('products:write')
+  @ApiOperation({ summary: 'Bulk import products from JSON array' })
+  import(@Body() body: { products: Record<string, unknown>[] }) {
+    return this.products.importMany(body.products ?? []);
+  }
+
   @Get(':id')
   @RequirePermissions('products:read')
   @ApiOperation({ summary: 'Product detail with relations and per-store stock' })
@@ -57,8 +74,12 @@ export class ProductsController {
   @Patch(':id')
   @RequirePermissions('products:write')
   @ApiOperation({ summary: 'Update product' })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProductDto) {
-    return this.products.update(id, dto);
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateProductDto,
+    @Req() req: Request & { user: AuthUser },
+  ) {
+    return this.products.update(id, dto, req.user.id);
   }
 
   @Delete(':id')
@@ -94,5 +115,71 @@ export class ProductsController {
     @Param('barcodeId', ParseUUIDPipe) barcodeId: string,
   ) {
     return this.products.removeBarcode(id, barcodeId);
+  }
+
+  // ── Product suppliers ─────────────────────────────────────────────────
+
+  @Post(':id/suppliers')
+  @RequirePermissions('products:write')
+  @ApiOperation({ summary: 'Link a supplier to a product with purchase price' })
+  addSupplier(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: { supplierId: string; purchasePrice: number; isPreferred?: boolean },
+  ) {
+    return this.products.addSupplier(id, dto);
+  }
+
+  @Delete(':id/suppliers/:supplierId')
+  @RequirePermissions('products:write')
+  @ApiOperation({ summary: 'Remove supplier link from product' })
+  removeSupplier(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('supplierId', ParseUUIDPipe) supplierId: string,
+  ) {
+    return this.products.removeSupplier(id, supplierId);
+  }
+
+  // ── Selling units ─────────────────────────────────────────────────────
+
+  @Post(':id/selling-units')
+  @RequirePermissions('products:write')
+  @ApiOperation({ summary: 'Add a selling unit (e.g. 500g pack) to a product' })
+  addSellingUnit(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: { unitId: string; quantity: number; sellingPrice: number; barcode?: string; isDefault?: boolean },
+  ) {
+    return this.products.addSellingUnit(id, dto);
+  }
+
+  @Delete(':id/selling-units/:unitId')
+  @RequirePermissions('products:write')
+  @ApiOperation({ summary: 'Remove a selling unit from a product' })
+  removeSellingUnit(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('unitId', ParseUUIDPipe) unitId: string,
+  ) {
+    return this.products.removeSellingUnit(id, unitId);
+  }
+
+  // ── Batches ───────────────────────────────────────────────────────────
+
+  @Post(':id/batches')
+  @RequirePermissions('products:write')
+  @ApiOperation({ summary: 'Add or update a product batch with expiry' })
+  addBatch(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: { batchNumber: string; expiryDate?: string; quantity: number; purchasePrice: number },
+  ) {
+    return this.products.addBatch(id, dto);
+  }
+
+  @Delete(':id/batches/:batchId')
+  @RequirePermissions('products:write')
+  @ApiOperation({ summary: 'Remove a product batch' })
+  removeBatch(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('batchId', ParseUUIDPipe) batchId: string,
+  ) {
+    return this.products.removeBatch(id, batchId);
   }
 }

@@ -5,6 +5,7 @@ import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
@@ -24,16 +25,21 @@ export function PurchaseReturnsPage() {
   const [supplierNames, setSupplierNames] = useState<Map<string, string>>(new Map());
   const [selected, setSelected] = useState<Invoice | null>(null);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     services.purchases
       .returns()
       .then((r) => live && setReturns(r))
-      .catch(() => live && setReturns([]));
+      .catch((e) => {
+        fail(e);
+        live && setReturns([])
+      });
     return () => {
       live = false;
     };
-  }, [version]);
+  }, [version, reloadKey]);
 
   useEffect(() => {
     let live = true;
@@ -128,7 +134,9 @@ export function PurchaseReturnsPage() {
         onPageChange={setPage}
         onRowClick={setSelected}
         getRowId={(r) => r.id}
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <Dialog open={selected !== null} onOpenChange={(o) => !o && setSelected(null)}>
         <DialogContent className="max-w-2xl">

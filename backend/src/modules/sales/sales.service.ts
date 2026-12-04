@@ -116,45 +116,88 @@ export class SalesService {
     return { deleted: true };
   }
 
+  /** Convert a display-unit quantity to the product's base stock unit. */
+  private toBaseQty(qty: number, unit?: { code: string; kind: string } | null): number {
+    if (!unit) return qty;
+    if (unit.kind === 'weight') return unit.code === 'kg' ? qty * 1000 : qty; // g base
+    if (unit.kind === 'volume') return unit.code === 'L' ? qty * 1000 : qty; // ml base
+    return qty; // piece / pack
+  }
+
   async complete(dto: CompleteSaleDto, user: AuthUser) {
     const storeId = dto.storeId ?? user.storeId;
+
+    // ── Idempotency: a retried submission with the same clientRef returns the
+    // original sale instead of creating a duplicate. ──────────────────────
+    if (dto.clientRef) {
+      const existing = await this.prisma.sale.findUnique({
+        where: { clientRef: dto.clientRef },
+        include: { items: true, payments: true, customer: true },
+      });
+      if (existing) return existing;
+    }
+
     const productIds = dto.items.map((i) => i.productId).filter((x): x is string => !!x);
     const products = productIds.length
-      ? await this.prisma.product.findMany({ where: { id: { in: productIds } } })
+      ? await this.prisma.product.findMany({
+          where: { id: { in: productIds } },
+          include: {
+            unit: { select: { code: true, kind: true } },
+            taxProfile: { select: { cgstRate: true, sgstRate: true } },
+          },
+        })
       : [];
     const productMap = new Map(products.map((p) => [p.id, p]));
 
-    // Compute line totals
+    // Price/discount override requires an explicit permission.
+    const canOverride = user.permissionKeys.includes('sales:price_override');
+
+    // Resolve authoritative prices server-side. Client-sent unitPrice/gstRate
+    // are only honoured for non-catalogue lines or when the cashier holds the
+    // price-override permission.
+    const resolved = dto.items.map((i) => {
+      const product = i.productId ? productMap.get(i.productId) : undefined;
+      const override = Boolean(i.priceOverride) && canOverride;
+      const unitPrice = product && !override ? Number(product.sellingPrice) : i.unitPrice;
+      const gstRate =
+        product && !override && product.taxProfile
+          ? Number(product.taxProfile.cgstRate) + Number(product.taxProfile.sgstRate)
+          : (i.gstRate ?? 0);
+      return { input: i, product, unitPrice, gstRate };
+    });
+
+    // Compute line totals from resolved prices.
     let subtotal = new Prisma.Decimal(0);
     let taxTotal = new Prisma.Decimal(0);
     let discountTotal = new Prisma.Decimal(0);
-    const lineItems = dto.items.map((i) => {
-      const gross = new Prisma.Decimal(i.quantity).mul(i.unitPrice);
-      const discount = r2(new Prisma.Decimal(i.discount ?? 0));
+    const lineItems = resolved.map((r) => {
+      const gross = new Prisma.Decimal(r.input.quantity).mul(r.unitPrice);
+      const discount = r2(new Prisma.Decimal(r.input.discount ?? 0));
       const net = r2(gross.sub(discount));
-      const tax = r2(net.mul(new Prisma.Decimal(i.gstRate ?? 0)).div(100));
+      const tax = r2(net.mul(new Prisma.Decimal(r.gstRate)).div(100));
       subtotal = subtotal.add(net);
       taxTotal = taxTotal.add(tax);
       discountTotal = discountTotal.add(discount);
-      return { input: i, net, tax, discount, total: r2(net.add(tax)) };
+      return { ...r, net, tax, discount, total: r2(net.add(tax)) };
     });
     const computedGrand = r2(subtotal.add(taxTotal));
     const grandTotal = new Prisma.Decimal(dto.grandTotal ?? computedGrand);
     const roundOff = r2(grandTotal.sub(computedGrand));
 
-    // Validate stock for product-backed items
+    // Validate stock for product-backed items (base units).
     if (storeId) {
       const insufficient: string[] = [];
       for (const li of lineItems) {
         const pid = li.input.productId;
         if (!pid) continue;
+        const baseQty = this.toBaseQty(li.input.quantity, li.product?.unit);
         const balance = await this.prisma.stockBalance.findUnique({
           where: { productId_storeId: { productId: pid, storeId } },
         });
         const available = Number(balance?.quantity ?? 0);
-        if (available < li.input.quantity) {
+        if (available < baseQty) {
           insufficient.push(
-            `${li.input.productName} (available ${available}, requested ${li.input.quantity})`,
+            `${li.input.productName} (available ${available}, requested ${baseQty})`,
           );
         }
       }
@@ -191,6 +234,8 @@ export class SalesService {
             grandTotal,
             roundOff,
             notes: dto.notes,
+            clientRef: dto.clientRef ?? null,
+            discountReason: dto.discountReason ?? null,
             completedAt: now,
           },
         });
@@ -203,11 +248,13 @@ export class SalesService {
               productName: li.input.productName,
               sku: li.input.sku ?? null,
               quantity: li.input.quantity,
-              unitPrice: li.input.unitPrice,
+              unitPrice: li.unitPrice,
               discount: li.discount,
-              gstRate: li.input.gstRate ?? 0,
+              gstRate: li.gstRate,
               total: li.total,
               unit: li.input.unit ?? null,
+              weight: li.input.weight ?? null,
+              discountReason: li.input.discountReason ?? null,
             },
           });
         }
@@ -240,7 +287,8 @@ export class SalesService {
           for (const li of lineItems) {
             const pid = li.input.productId;
             if (!pid) continue;
-            const product = productMap.get(pid);
+            const product = li.product;
+            const baseQty = this.toBaseQty(li.input.quantity, product?.unit);
             const balance = await tx.stockBalance.findUnique({
               where: { productId_storeId: { productId: pid, storeId } },
             });
@@ -249,16 +297,22 @@ export class SalesService {
                 `No stock balance for ${li.input.productName} at this store`,
               );
             }
-            await tx.stockBalance.update({
-              where: { id: balance.id },
-              data: { quantity: { decrement: li.input.quantity } },
+            // Concurrency guard: only decrement when sufficient stock remains.
+            const updated = await tx.stockBalance.updateMany({
+              where: { id: balance.id, quantity: { gte: baseQty } },
+              data: { quantity: { decrement: baseQty } },
             });
+            if (updated.count === 0) {
+              throw new BadRequestException(
+                `Insufficient stock for ${li.input.productName} (concurrent sale)`,
+              );
+            }
             await tx.stockMovement.create({
               data: {
                 productId: pid,
                 storeId,
                 type: 'sale',
-                quantity: new Prisma.Decimal(li.input.quantity).neg(),
+                quantity: new Prisma.Decimal(baseQty).neg(),
                 unitCost: product?.purchasePrice ?? null,
                 reason: `Sale ${invoiceNumber}`,
                 referenceId: sale.id,
@@ -298,6 +352,21 @@ export class SalesService {
           }
         }
 
+        await tx.auditLog.create({
+          data: {
+            userId: user.id,
+            action: 'sale.completed',
+            entityType: 'Sale',
+            entityId: sale.id,
+            metadata: {
+              invoiceNumber,
+              grandTotal: grandTotal.toString(),
+              items: lineItems.length,
+              clientRef: dto.clientRef ?? null,
+            },
+          },
+        });
+
         return tx.sale.findUniqueOrThrow({
           where: { id: sale.id },
           include: { items: true, payments: true, customer: true },
@@ -308,7 +377,16 @@ export class SalesService {
       return await run();
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-        return run(); // invoice number collision — retry once
+        // Either an invoice-number collision (retry) or a duplicate clientRef
+        // (return the already-created sale).
+        if (dto.clientRef) {
+          const dup = await this.prisma.sale.findUnique({
+            where: { clientRef: dto.clientRef },
+            include: { items: true, payments: true, customer: true },
+          });
+          if (dup) return dup;
+        }
+        return run();
       }
       throw e;
     }

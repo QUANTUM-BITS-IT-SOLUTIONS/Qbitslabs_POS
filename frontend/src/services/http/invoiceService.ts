@@ -77,11 +77,16 @@ export const httpInvoiceService: InvoiceService = {
         unitPrice: l.unitPrice,
         discount: l.discount,
         gstRate: l.gstRate,
+        weight: l.weight,
+        discountReason: l.discountReason,
+        priceOverride: l.priceOverride,
       })),
       discountTotal: input.discountTotal,
       taxTotal: input.taxTotal,
       grandTotal: input.grandTotal,
       payments: input.payments.map((p) => ({ method: p.method, amount: p.amount })),
+      discountReason: input.discountReason,
+      clientRef: input.clientRef,
     });
     return apiSaleToInvoice(data as ApiObj);
   },

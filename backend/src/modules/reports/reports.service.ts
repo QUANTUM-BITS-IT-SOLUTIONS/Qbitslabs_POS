@@ -52,11 +52,21 @@ export class ReportsService {
 
   async salesSummary(q: ReportQueryDto) {
     const saleWhere = this.saleWhere(q);
-    const [sales, saleItems, payments, expenseAgg, productCount, balances, recent] =
+    const [sales, saleItems, payments, expenseAgg, productCount, balances, returnsAgg, recent] =
       await Promise.all([
         this.prisma.sale.findMany({
           where: saleWhere,
-          select: { id: true, createdAt: true, grandTotal: true },
+          select: {
+            id: true,
+            createdAt: true,
+            grandTotal: true,
+            discountTotal: true,
+            taxTotal: true,
+            storeId: true,
+            store: { select: { name: true } },
+            terminal: { select: { name: true } },
+            cashier: { select: { name: true } },
+          },
         }),
         this.saleItemsInRange(q),
         this.prisma.payment.findMany({
@@ -87,6 +97,22 @@ export class ReportsService {
             product: { select: { purchasePrice: true, minStock: true } },
           },
         }),
+        this.prisma.sale.aggregate({
+          _sum: { grandTotal: true },
+          where: {
+            type: 'sale_return',
+            status: 'completed',
+            ...(q.storeId && { storeId: q.storeId }),
+            ...(q.from || q.to
+              ? {
+                  createdAt: {
+                    ...(q.from && { gte: new Date(q.from) }),
+                    ...(q.to && { lte: new Date(q.to) }),
+                  },
+                }
+              : {}),
+          },
+        }),
         this.prisma.sale.findMany({
           where: { type: 'sale', status: 'completed', ...(q.storeId && { storeId: q.storeId }) },
           orderBy: { createdAt: 'desc' },
@@ -101,12 +127,16 @@ export class ReportsService {
       ]);
 
     const totalRevenue = r2(sales.reduce((s, x) => s + n(x.grandTotal), 0));
+    const discountTotal = r2(sales.reduce((s, x) => s + n(x.discountTotal), 0));
+    const taxTotal = r2(sales.reduce((s, x) => s + n(x.taxTotal), 0));
+    const returnsTotal = r2(n(returnsAgg._sum.grandTotal));
     const grossProfit = r2(
       saleItems.reduce(
         (s, i) => s + (n(i.unitPrice) - n(i.product?.purchasePrice)) * n(i.quantity),
         0,
       ),
     );
+    const totalExpenses = r2(n(expenseAgg._sum.amount));
     const transactions = sales.length;
 
     const today = new Date();
@@ -176,6 +206,26 @@ export class ReportsService {
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 10);
 
+    // Dimension breakdowns: store / terminal / cashier
+    const dimMap = (
+      key: (s: (typeof sales)[number]) => string,
+    ) => {
+      const m = new Map<string, { name: string; sales: number; orders: number }>();
+      for (const s of sales) {
+        const name = key(s) || 'Unknown';
+        const e = m.get(name) ?? { name, sales: 0, orders: 0 };
+        e.sales += n(s.grandTotal);
+        e.orders += 1;
+        m.set(name, e);
+      }
+      return [...m.values()]
+        .map((v) => ({ name: v.name, sales: r2(v.sales), orders: v.orders }))
+        .sort((a, b) => b.sales - a.sales);
+    };
+    const byStore = dimMap((s) => s.store?.name ?? '');
+    const byTerminal = dimMap((s) => s.terminal?.name ?? '');
+    const byCashier = dimMap((s) => s.cashier?.name ?? '');
+
     let inventoryValue = 0;
     let lowStockProducts = 0;
     for (const b of balances) {
@@ -189,7 +239,11 @@ export class ReportsService {
         todaySales,
         totalRevenue,
         grossProfit,
-        totalExpenses: r2(n(expenseAgg._sum.amount)),
+        totalExpenses,
+        netProfit: r2(grossProfit - totalExpenses),
+        discountTotal,
+        taxTotal,
+        returnsTotal,
         transactions,
         averageOrderValue: transactions > 0 ? r2(totalRevenue / transactions) : 0,
         totalProducts: productCount,
@@ -200,6 +254,9 @@ export class ReportsService {
       paymentBreakdown,
       categorySales,
       topProducts,
+      byStore,
+      byTerminal,
+      byCashier,
       recentTransactions: recent,
     };
   }

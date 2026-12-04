@@ -15,6 +15,7 @@ const PERMISSIONS: { key: string; module: string; description: string }[] = [
   // sales
   { key: 'sales:read', module: 'sales', description: 'View sales, invoices, returns' },
   { key: 'sales:write', module: 'sales', description: 'Create sales, returns, payments' },
+  { key: 'sales:price_override', module: 'sales', description: 'Override product prices at billing' },
   // inventory
   { key: 'inventory:read', module: 'inventory', description: 'View stock, ledger, transfers' },
   { key: 'inventory:write', module: 'inventory', description: 'Adjust stock, manage transfers' },

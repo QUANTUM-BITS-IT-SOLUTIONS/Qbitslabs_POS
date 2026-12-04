@@ -8,6 +8,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -136,6 +137,8 @@ export function PurchaseOrdersPage() {
   const [receiving, setReceiving] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -146,7 +149,8 @@ export function PurchaseOrdersPage() {
         setResult(r);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) {
           setResult({ items: [], total: 0, page, pageSize: PAGE_SIZE });
           setLoading(false);
@@ -155,7 +159,7 @@ export function PurchaseOrdersPage() {
     return () => {
       live = false;
     };
-  }, [status, page, version]);
+  }, [status, page, version, reloadKey]);
 
   const markReceived = async () => {
     if (!selected) return;
@@ -216,7 +220,9 @@ export function PurchaseOrdersPage() {
         onPageChange={setPage}
         onRowClick={setSelected}
         getRowId={(r) => r.id}
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       {/* ── PO detail dialog ─────────────────────────────────────────────── */}
       <Dialog open={selected !== null} onOpenChange={(o) => !o && setSelected(null)}>

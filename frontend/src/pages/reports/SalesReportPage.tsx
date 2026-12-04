@@ -20,6 +20,7 @@ import { Banknote, Download, Printer, Receipt, TrendingUp } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { DateRangePicker, type Preset } from '@/components/common/DateRangePicker';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,6 +60,8 @@ export function SalesReportPage() {
   const [data, setData] = useState<SalesData | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -74,12 +77,13 @@ export function SalesReportPage() {
         topProducts: res.topProducts,
         recentTransactions: res.recentTransactions,
       });
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load sales report');
     } finally {
       setLoading(false);
     }
-  }, [from, to]);
+  }, [from, to, reloadKey]);
 
   useEffect(() => {
     void load();
@@ -308,7 +312,9 @@ export function SalesReportPage() {
                     data={data.topProducts}
                     dense
                     emptyTitle="No sales in period"
-                  />
+                  
+        error={error}
+        onRetry={retry}/>
                 </CardContent>
               </Card>
             </div>
@@ -319,7 +325,9 @@ export function SalesReportPage() {
               data={data.trend}
               dense
               emptyTitle="No sales in period"
-            />
+            
+        error={error}
+        onRetry={retry}/>
           </>
         )}
       </div>

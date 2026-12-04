@@ -7,6 +7,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
@@ -74,6 +75,8 @@ export function CategoriesPage() {
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -83,7 +86,8 @@ export function CategoriesPage() {
         setCategories([...cats]);
         setProducts([...prods]);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load categories');
       })
       .finally(() => {
@@ -92,7 +96,7 @@ export function CategoriesPage() {
     return () => {
       live = false;
     };
-  }, [dataVersion]);
+  }, [dataVersion, reloadKey]);
 
   const filteredCategories = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -286,7 +290,9 @@ export function CategoriesPage() {
         getRowId={(c) => c.id}
         emptyTitle="No categories found"
         emptyDescription="Try a different search or add a category."
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="max-w-md">

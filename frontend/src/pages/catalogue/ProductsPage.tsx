@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { GST_RATES } from '@/shared';
 import type { Brand, Category, PackType, Product, ProductStatus } from '@/shared';
-import { Eye, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, MoreHorizontal, Pencil, Plus, Trash2, Upload, Download } from 'lucide-react';
 import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
 import { SearchInput } from '@/components/common/SearchInput';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { useTableError } from '@/hooks/useTableError';
 import { ProductImage } from '@/components/common/ProductImage';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -126,6 +127,9 @@ export function ProductsPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const { error, fail, clear, retry, reloadKey } = useTableError();
 
   useEffect(() => {
     let live = true;
@@ -158,9 +162,12 @@ export function ProductsPage() {
         if (!live) return;
         setItems(res.items);
         setTotal(res.total);
+        clear();
       })
-      .catch(() => {
-        if (live) toast.error('Failed to load products');
+      .catch((e) => {
+        if (!live) return;
+        fail(e);
+        toast.error('Failed to load products');
       })
       .finally(() => {
         if (live) setLoading(false);
@@ -168,7 +175,7 @@ export function ProductsPage() {
     return () => {
       live = false;
     };
-  }, [search, categoryId, brandId, status, lowStockOnly, page, pageSize, dataVersion]);
+  }, [search, categoryId, brandId, status, lowStockOnly, page, pageSize, dataVersion, reloadKey, fail, clear]);
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
   const brandMap = useMemo(() => new Map(brands.map((b) => [b.id, b.name])), [brands]);
@@ -410,16 +417,84 @@ export function ProductsPage() {
     }
   };
 
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const result = await services.products.exportAll();
+      const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `products-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Export complete', `${result.count} products exported`);
+    } catch {
+      toast.error('Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImporting(true);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as { products?: Record<string, unknown>[] };
+      const rows = Array.isArray(parsed) ? parsed : (parsed.products ?? []);
+      if (rows.length === 0) {
+        toast.error('No products found', 'The file does not contain a products array.');
+        return;
+      }
+      const result = await services.products.importMany(rows);
+      toast.success(
+        'Import complete',
+        `${result.created} created, ${result.updated} updated, ${result.skipped} skipped`,
+      );
+      if (result.errors.length > 0) {
+        console.warn('Import errors:', result.errors);
+      }
+    } catch {
+      toast.error('Import failed', 'Invalid JSON file.');
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <div className="page-container">
       <PageHeader
         title="Products"
         description="Manage catalogue items, pricing, GST and stock thresholds."
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Add Product
-          </Button>
+          <div className="flex items-center gap-2">
+            <input
+              type="file"
+              accept=".json"
+              className="hidden"
+              id="product-import"
+              onChange={(e) => void handleImport(e)}
+            />
+            <Button
+              variant="outline"
+              onClick={() => document.getElementById('product-import')?.click()}
+              loading={importing}
+            >
+              <Upload className="mr-1.5 h-4 w-4" />
+              Import
+            </Button>
+            <Button variant="outline" onClick={() => void handleExport()} loading={exporting}>
+              <Download className="mr-1.5 h-4 w-4" />
+              Export
+            </Button>
+            <Button onClick={openCreate}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              Add Product
+            </Button>
+          </div>
         }
       />
 
@@ -519,6 +594,8 @@ export function ProductsPage() {
         getRowId={(p) => p.id}
         emptyTitle="No products found"
         emptyDescription="Try changing filters or add a new product."
+        error={error}
+        onRetry={retry}
       />
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -826,6 +903,84 @@ export function ProductsPage() {
                   </p>
                 </div>
               </div>
+
+              {detailsProduct.productSuppliers && detailsProduct.productSuppliers.length > 0 && (
+                <div>
+                  <p className="mb-1 text-xs font-medium text-muted-foreground">Suppliers</p>
+                  <div className="space-y-1">
+                    {detailsProduct.productSuppliers.map((ps) => (
+                      <div
+                        key={ps.id}
+                        className="flex items-center justify-between rounded border px-2 py-1 text-sm"
+                      >
+                        <span>
+                          {ps.supplierName}
+                          {ps.isPreferred && (
+                            <Badge variant="secondary" className="ml-1.5 text-[10px]">
+                              Preferred
+                            </Badge>
+                          )}
+                        </span>
+                        <span className="tabular-nums text-muted-foreground">
+                          {formatCurrency(ps.purchasePrice)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {detailsProduct.sellingUnits && detailsProduct.sellingUnits.length > 0 && (
+                <div>
+                  <p className="mb-1 text-xs font-medium text-muted-foreground">Selling units</p>
+                  <div className="space-y-1">
+                    {detailsProduct.sellingUnits.map((su) => (
+                      <div
+                        key={su.id}
+                        className="flex items-center justify-between rounded border px-2 py-1 text-sm"
+                      >
+                        <span>
+                          {su.quantity} {su.unitCode}
+                          {su.isDefault && (
+                            <Badge variant="secondary" className="ml-1.5 text-[10px]">
+                              Default
+                            </Badge>
+                          )}
+                        </span>
+                        <span className="tabular-nums text-muted-foreground">
+                          {formatCurrency(su.sellingPrice)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {detailsProduct.batches && detailsProduct.batches.length > 0 && (
+                <div>
+                  <p className="mb-1 text-xs font-medium text-muted-foreground">Batches</p>
+                  <div className="space-y-1">
+                    {detailsProduct.batches.map((b) => (
+                      <div
+                        key={b.id}
+                        className="flex items-center justify-between rounded border px-2 py-1 text-sm"
+                      >
+                        <span>
+                          {b.batchNumber}
+                          {b.expiryDate && (
+                            <span className="ml-1.5 text-xs text-muted-foreground">
+                              exp {b.expiryDate}
+                            </span>
+                          )}
+                        </span>
+                        <span className="tabular-nums text-muted-foreground">
+                          {formatQty(b.quantity)} · {formatCurrency(b.purchasePrice)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </>
           )}
         </DialogContent>

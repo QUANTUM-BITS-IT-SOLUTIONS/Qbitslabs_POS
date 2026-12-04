@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { Product, StockMovement } from '@/shared';
-import { ArrowDown, ArrowUp, Package } from 'lucide-react';
+import type { Product, StockMovement, Supplier } from '@/shared';
+import { ArrowDown, ArrowUp, Package, Trash2, Truck } from 'lucide-react';
 import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
@@ -26,11 +26,13 @@ import { formatDateTime, formatQty } from '@/lib/utils';
 
 const NONE = 'none';
 type AdjustmentDirection = 'add' | 'remove';
+type MovementKind = 'adjustment' | 'damaged' | 'expired' | 'supplier_return';
 
 interface AdjustmentErrors {
   product?: string;
   quantity?: string;
   reason?: string;
+  supplier?: string;
 }
 
 export function StockAdjustmentsPage() {
@@ -42,6 +44,9 @@ export function StockAdjustmentsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [direction, setDirection] = useState<AdjustmentDirection>('add');
+  const [movementKind, setMovementKind] = useState<MovementKind>('adjustment');
+  const [supplierId, setSupplierId] = useState<string>(NONE);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [quantity, setQuantity] = useState('');
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<AdjustmentErrors>({});
@@ -84,10 +89,26 @@ export function StockAdjustmentsPage() {
   }, [productParam, dataVersion, setSearchParams]);
 
   useEffect(() => {
+    if (movementKind !== 'supplier_return') return;
+    let live = true;
+    services.suppliers
+      .list({ page: 1 })
+      .then((res) => {
+        if (live) setSuppliers(res.items);
+      })
+      .catch(() => {
+        if (live) toast.error('Failed to load suppliers');
+      });
+    return () => {
+      live = false;
+    };
+  }, [movementKind, dataVersion]);
+
+  useEffect(() => {
     let live = true;
     setRecentLoading(true);
     services.inventory
-      .ledger({ type: 'adjustment', page: 1 })
+      .ledger({ page: 1 })
       .then((res) => {
         if (live) setRecent(res.items.slice(0, 15));
       })
@@ -153,17 +174,38 @@ export function StockAdjustmentsPage() {
     if (!selectedProduct) nextErrors.product = 'Select a product';
     if (!quantityValid) nextErrors.quantity = 'Enter a quantity greater than zero';
     if (!reason.trim()) nextErrors.reason = 'Reason is required';
+    if (movementKind === 'supplier_return' && supplierId === NONE)
+      nextErrors.supplier = 'Select a supplier';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0 || !selectedProduct || exceedsStock) return;
 
     const adjustedProduct = selectedProduct;
     setSaving(true);
     try {
-      const movement = await services.inventory.adjust({
-        productId: adjustedProduct.id,
-        quantity: signedQuantity,
-        reason: reason.trim(),
-      });
+      let movement: StockMovement;
+      if (movementKind === 'damaged' || movementKind === 'expired') {
+        const result = await services.inventory.writeOff({
+          productId: adjustedProduct.id,
+          quantity: parsedQuantity,
+          type: movementKind,
+          reason: reason.trim(),
+        });
+        movement = result;
+      } else if (movementKind === 'supplier_return') {
+        const result = await services.inventory.supplierReturn({
+          productId: adjustedProduct.id,
+          quantity: parsedQuantity,
+          supplierId,
+          reason: reason.trim(),
+        });
+        movement = result;
+      } else {
+        movement = await services.inventory.adjust({
+          productId: adjustedProduct.id,
+          quantity: signedQuantity,
+          reason: reason.trim(),
+        });
+      }
       const refreshed = await services.products.getById(adjustedProduct.id).catch(() => undefined);
       setSelectedProduct((current) => {
         if (current?.id !== adjustedProduct.id) return current;
@@ -175,15 +217,23 @@ export function StockAdjustmentsPage() {
           status: newStock <= 0 ? 'out_of_stock' : 'active',
         };
       });
+      const kindLabel =
+        movementKind === 'damaged'
+          ? 'Damaged write-off'
+          : movementKind === 'expired'
+            ? 'Expired write-off'
+            : movementKind === 'supplier_return'
+              ? 'Supplier return'
+              : 'Stock adjusted';
       toast.success(
-        'Stock adjusted',
-        `${adjustedProduct.name}: ${formatQty(movement.quantity)} (${direction})`,
+        kindLabel,
+        `${adjustedProduct.name}: ${formatQty(Math.abs(movement.quantity))}`,
       );
       setQuantity('');
       setReason('');
       setErrors({});
     } catch {
-      toast.error('Failed to adjust stock');
+      toast.error('Failed to process stock movement');
     } finally {
       setSaving(false);
     }
@@ -253,23 +303,68 @@ export function StockAdjustmentsPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="mb-1 text-xs">Movement type</Label>
+              <Select
+                value={movementKind}
+                onValueChange={(v) => {
+                  setMovementKind(v as MovementKind);
+                  if (v !== 'adjustment') setDirection('remove');
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="adjustment">Stock adjustment</SelectItem>
+                  <SelectItem value="damaged">Damaged write-off</SelectItem>
+                  <SelectItem value="expired">Expired write-off</SelectItem>
+                  <SelectItem value="supplier_return">Supplier return</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {movementKind === 'supplier_return' && (
               <div>
-                <Label className="mb-1 text-xs">Type</Label>
-                <Select
-                  value={direction}
-                  onValueChange={(v) => setDirection(v as AdjustmentDirection)}
-                >
+                <Label className="mb-1 text-xs">Supplier *</Label>
+                <Select value={supplierId} onValueChange={setSupplierId}>
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue placeholder="Select supplier" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="add">Add stock</SelectItem>
-                    <SelectItem value="remove">Remove stock</SelectItem>
+                    <SelectItem value={NONE}>Select supplier</SelectItem>
+                    {suppliers.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
+                {errors.supplier && (
+                  <p className="mt-1 text-xs text-destructive">{errors.supplier}</p>
+                )}
               </div>
-              <div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              {movementKind === 'adjustment' && (
+                <div>
+                  <Label className="mb-1 text-xs">Type</Label>
+                  <Select
+                    value={direction}
+                    onValueChange={(v) => setDirection(v as AdjustmentDirection)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="add">Add stock</SelectItem>
+                      <SelectItem value="remove">Remove stock</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              <div className={movementKind === 'adjustment' ? '' : 'col-span-2'}>
                 <Label htmlFor="adjust-qty" className="mb-1 text-xs">
                   Quantity
                 </Label>
@@ -332,20 +427,32 @@ export function StockAdjustmentsPage() {
             )}
 
             <Button className="w-full" onClick={() => void submitAdjustment()} loading={saving}>
-              {direction === 'add' ? (
+              {movementKind === 'damaged' ? (
+                <Trash2 className="mr-1.5 h-4 w-4" />
+              ) : movementKind === 'expired' ? (
+                <Trash2 className="mr-1.5 h-4 w-4" />
+              ) : movementKind === 'supplier_return' ? (
+                <Truck className="mr-1.5 h-4 w-4" />
+              ) : direction === 'add' ? (
                 <ArrowUp className="mr-1.5 h-4 w-4" />
               ) : (
                 <ArrowDown className="mr-1.5 h-4 w-4" />
               )}
-              Submit adjustment
+              {movementKind === 'damaged'
+                ? 'Write off damaged'
+                : movementKind === 'expired'
+                  ? 'Write off expired'
+                  : movementKind === 'supplier_return'
+                    ? 'Return to supplier'
+                    : 'Submit adjustment'}
             </Button>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Recent adjustments</CardTitle>
-            <CardDescription>Latest 15 stock corrections.</CardDescription>
+            <CardTitle className="text-base">Recent movements</CardTitle>
+            <CardDescription>Latest 15 stock movements.</CardDescription>
           </CardHeader>
           <CardContent>
             {recentLoading ? (
@@ -357,7 +464,7 @@ export function StockAdjustmentsPage() {
             ) : recent.length === 0 ? (
               <div className="flex flex-col items-center rounded-md border border-dashed py-10 text-center text-sm text-muted-foreground">
                 <Package className="mb-2 h-6 w-6" />
-                No adjustments recorded yet.
+                No movements recorded yet.
               </div>
             ) : (
               <div className="divide-y rounded-md border">
@@ -366,9 +473,12 @@ export function StockAdjustmentsPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{movement.productName}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {formatDateTime(movement.createdAt)} · {movement.reason || 'Adjustment'}
+                        {formatDateTime(movement.createdAt)} · {movement.reason || movement.type.replace('_', ' ')}
                       </p>
                     </div>
+                    <Badge variant="outline" className="text-[10px]">
+                      {movement.type.replace('_', ' ')}
+                    </Badge>
                     <span
                       className={`text-sm font-medium tabular-nums ${movement.quantity > 0 ? 'text-success' : movement.quantity < 0 ? 'text-destructive' : 'text-muted-foreground'}`}
                     >

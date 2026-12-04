@@ -8,6 +8,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,8 @@ export function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[] | null>(null);
   const [addOpen, setAddOpen] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 250);
     return () => clearTimeout(t);
@@ -69,11 +72,14 @@ export function CustomersPage() {
     let live = true;
     fetchAllCustomers(debouncedSearch)
       .then((c) => live && setCustomers(c))
-      .catch(() => live && setCustomers([]));
+      .catch((e) => {
+        fail(e);
+        live && setCustomers([])
+      });
     return () => {
       live = false;
     };
-  }, [debouncedSearch, version]);
+  }, [debouncedSearch, version, reloadKey]);
 
   const filtered = useMemo(() => {
     const list = customers ?? [];
@@ -194,7 +200,9 @@ export function CustomersPage() {
         }}
         onRowClick={(c) => navigate(`/parties/customers/${c.id}`)}
         getRowId={(c) => c.id}
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <CustomerFormDialog open={addOpen} onOpenChange={setAddOpen} />
     </div>

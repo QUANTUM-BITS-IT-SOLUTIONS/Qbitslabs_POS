@@ -5,6 +5,7 @@ import { KeyRound, Plus, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,8 @@ export function UsersPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', password: '', roleId: '' });
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -47,12 +50,13 @@ export function UsersPage() {
       setUsers(u);
       setRoles(r);
       setForm((f) => (f.roleId ? f : { ...f, roleId: r[0]?.id ?? '' }));
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load users & roles');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     void load();
@@ -175,7 +179,9 @@ export function UsersPage() {
             getRowId={(u) => u.id}
             onRowClick={toggleStatus}
             emptyTitle="No users"
-          />
+          
+        error={error}
+        onRetry={retry}/>
           <p className="mt-2 text-xs text-muted-foreground">
             Click a row to toggle active/inactive.
           </p>

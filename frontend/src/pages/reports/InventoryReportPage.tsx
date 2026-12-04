@@ -5,6 +5,7 @@ import { Boxes, Download, PackageX, Printer, Tags } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,8 @@ export function InventoryReportPage() {
   const [deadStock, setDeadStock] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -27,12 +30,13 @@ export function InventoryReportPage() {
       setItems(res.items);
       setTotalValue(res.totalValue);
       setDeadStock(res.deadStock);
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load inventory report');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     void load();
@@ -215,7 +219,9 @@ export function InventoryReportPage() {
               dense
               className="mb-6"
               emptyTitle="No inventory"
-            />
+            
+        error={error}
+        onRetry={retry}/>
 
             <Card>
               <CardHeader className="pb-2">
@@ -228,7 +234,9 @@ export function InventoryReportPage() {
                   dense
                   emptyTitle="No dead stock"
                   emptyDescription="All products have stock on hand."
-                />
+                
+        error={error}
+        onRetry={retry}/>
               </CardContent>
             </Card>
           </>

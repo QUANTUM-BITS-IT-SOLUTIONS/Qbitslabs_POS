@@ -5,6 +5,7 @@ import { CalendarCheck, Lock, Unlock } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,8 @@ export function DayClosingPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -55,12 +58,13 @@ export function DayClosingPage() {
       setClosing(dc);
       setActualCash(dc.status === 'closed' ? String(dc.actualCash) : '');
       setHistory(past.filter((c) => c.status === 'closed'));
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load day closing');
     } finally {
       setLoading(false);
     }
-  }, [date]);
+  }, [date, reloadKey]);
 
   useEffect(() => {
     void load();
@@ -290,7 +294,9 @@ export function DayClosingPage() {
         dense
         emptyTitle="No closed days yet"
         emptyDescription="Closed day records will appear here once a day is closed."
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <ConfirmDialog
         open={confirmOpen}

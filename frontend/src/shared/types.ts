@@ -25,6 +25,34 @@ export interface Brand {
   status: 'active' | 'inactive';
 }
 
+export interface ProductSupplier {
+  id: ID;
+  supplierId: ID;
+  supplierName: string;
+  supplierCode: string;
+  purchasePrice: Money;
+  isPreferred: boolean;
+}
+
+export interface ProductSellingUnit {
+  id: ID;
+  unitId: ID;
+  unitCode: string;
+  unitName: string;
+  quantity: number; // base units per selling unit
+  sellingPrice: Money;
+  barcode?: string;
+  isDefault: boolean;
+}
+
+export interface ProductBatch {
+  id: ID;
+  batchNumber: string;
+  expiryDate?: string;
+  quantity: number;
+  purchasePrice: Money;
+}
+
 export interface Product {
   id: ID;
   name: string;
@@ -44,6 +72,9 @@ export interface Product {
   status: ProductStatus;
   hsnCode?: string;
   description?: string;
+  productSuppliers?: ProductSupplier[];
+  sellingUnits?: ProductSellingUnit[];
+  batches?: ProductBatch[];
 }
 
 export interface Customer {
@@ -91,6 +122,9 @@ export interface InvoiceLine {
   discount: Money; // absolute amount on the line
   gstRate: number;
   total: Money;
+  weight?: number; // kg for weight-based lines
+  discountReason?: string;
+  priceOverride?: boolean;
 }
 
 export interface PaymentSplit {
@@ -112,6 +146,7 @@ export interface Invoice {
   taxTotal: Money;
   grandTotal: Money;
   payments: PaymentSplit[];
+  discountReason?: string;
   cashierName?: string;
   terminalId?: string;
   createdAt: string; // ISO
@@ -119,7 +154,17 @@ export interface Invoice {
 }
 
 export type StockMovementType =
-  'purchase' | 'sale' | 'sale_return' | 'adjustment' | 'transfer_out' | 'transfer_in' | 'opening';
+  | 'purchase'
+  | 'sale'
+  | 'sale_return'
+  | 'supplier_return'
+  | 'adjustment'
+  | 'transfer_out'
+  | 'transfer_in'
+  | 'opening'
+  | 'damaged'
+  | 'expired'
+  | 'stock_count';
 
 export interface StockMovement {
   id: ID;
@@ -144,6 +189,50 @@ export interface StockTransfer {
   status: 'pending' | 'in_transit' | 'received' | 'cancelled';
   createdAt: string;
   receivedAt?: string;
+}
+
+export interface StockCountItem {
+  id: ID;
+  productId: ID;
+  productName: string;
+  sku: string;
+  unitCode: string;
+  systemQty: number;
+  countedQty?: number;
+  variance?: number;
+}
+
+export interface StockCount {
+  id: ID;
+  storeId: ID;
+  storeName: string;
+  status: 'draft' | 'in_progress' | 'completed' | 'cancelled';
+  notes?: string;
+  itemCount: number;
+  createdAt: string;
+  completedAt?: string;
+  items?: StockCountItem[];
+}
+
+export interface PriceHistoryEntry {
+  id: ID;
+  productId: ID;
+  type: 'purchase' | 'selling' | 'mrp';
+  oldPrice?: number;
+  newPrice: number;
+  changedById?: string;
+  createdAt: string;
+}
+
+export interface ReorderAlert {
+  productId: ID;
+  sku: string;
+  name: string;
+  unit: { code: string; name: string };
+  currentStock: number;
+  minStock: number;
+  deficit: number;
+  status: 'out_of_stock' | 'low_stock' | 'ok';
 }
 
 export interface PurchaseOrder {
@@ -260,11 +349,21 @@ export interface DashboardMetrics {
   totalRevenue: Money;
   grossProfit: Money;
   totalExpenses: Money;
+  netProfit: Money;
+  discountTotal: Money;
+  taxTotal: Money;
+  returnsTotal: Money;
   transactions: number;
   averageOrderValue: Money;
   totalProducts: number;
   lowStockProducts: number;
   inventoryValue: Money;
+}
+
+export interface DimensionSales {
+  name: string;
+  sales: Money;
+  orders: number;
 }
 
 export interface SalesPoint {

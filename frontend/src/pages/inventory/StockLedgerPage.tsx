@@ -7,6 +7,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,10 +28,14 @@ const MOVEMENT_TYPES: { value: StockMovementType; label: string }[] = [
   { value: 'purchase', label: 'Purchase' },
   { value: 'sale', label: 'Sale' },
   { value: 'sale_return', label: 'Sale return' },
+  { value: 'supplier_return', label: 'Supplier return' },
   { value: 'adjustment', label: 'Adjustment' },
   { value: 'transfer_out', label: 'Transfer out' },
   { value: 'transfer_in', label: 'Transfer in' },
   { value: 'opening', label: 'Opening stock' },
+  { value: 'damaged', label: 'Damaged' },
+  { value: 'expired', label: 'Expired' },
+  { value: 'stock_count', label: 'Stock count' },
 ];
 
 function movementLabel(type: StockMovementType): string {
@@ -41,7 +46,9 @@ function movementVariant(type: StockMovementType) {
   if (type === 'purchase' || type === 'transfer_in') return 'success' as const;
   if (type === 'sale') return 'info' as const;
   if (type === 'sale_return' || type === 'adjustment') return 'warning' as const;
-  if (type === 'transfer_out') return 'destructive' as const;
+  if (type === 'transfer_out' || type === 'supplier_return' || type === 'damaged' || type === 'expired')
+    return 'destructive' as const;
+  if (type === 'stock_count') return 'secondary' as const;
   return 'secondary' as const;
 }
 
@@ -63,6 +70,8 @@ export function StockLedgerPage() {
   const [stores, setStores] = useState<Store[]>([]);
   const [exporting, setExporting] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     Promise.all([services.products.list({ page: 1, pageSize: 100 }), services.admin.stores()])
@@ -71,13 +80,14 @@ export function StockLedgerPage() {
         setProducts([...productPage.items]);
         setStores([...storeList]);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load ledger filters');
       });
     return () => {
       live = false;
     };
-  }, [dataVersion]);
+  }, [dataVersion, reloadKey]);
 
   useEffect(() => {
     let live = true;
@@ -95,7 +105,8 @@ export function StockLedgerPage() {
         setItems(res.items);
         setTotal(res.total);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load stock ledger');
       })
       .finally(() => {
@@ -104,7 +115,7 @@ export function StockLedgerPage() {
     return () => {
       live = false;
     };
-  }, [from, to, productId, type, page, dataVersion]);
+  }, [from, to, productId, type, page, dataVersion, reloadKey]);
 
   const storeMap = useMemo(() => new Map(stores.map((s) => [s.id, s.name])), [stores]);
 
@@ -315,7 +326,9 @@ export function StockLedgerPage() {
         getRowId={(m) => m.id}
         emptyTitle="No ledger movements"
         emptyDescription="Try widening the date range or clearing filters."
-      />
+      
+        error={error}
+        onRetry={retry}/>
     </div>
   );
 }

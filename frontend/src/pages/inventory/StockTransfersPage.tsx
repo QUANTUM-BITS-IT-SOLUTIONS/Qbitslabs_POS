@@ -7,6 +7,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { ProductImage } from '@/components/common/ProductImage';
 import { Badge } from '@/components/ui/badge';
@@ -69,6 +70,8 @@ export function StockTransfersPage() {
   const [saving, setSaving] = useState(false);
   const [receivingId, setReceivingId] = useState<string | null>(null);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -83,7 +86,8 @@ export function StockTransfersPage() {
         setProducts([...productPage.items]);
         setStores([...storeList]);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load stock transfers');
       })
       .finally(() => {
@@ -92,7 +96,7 @@ export function StockTransfersPage() {
     return () => {
       live = false;
     };
-  }, [dataVersion]);
+  }, [dataVersion, reloadKey]);
 
   const storeMap = useMemo(() => new Map(stores.map((s) => [s.id, s.name])), [stores]);
   const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
@@ -282,7 +286,9 @@ export function StockTransfersPage() {
         getRowId={(t) => t.id}
         emptyTitle="No transfers found"
         emptyDescription="Create a new inter-store transfer to see it here."
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-lg">

@@ -8,6 +8,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -60,6 +61,8 @@ export function PurchaseInvoicesPage() {
   const [selected, setSelected] = useState<Invoice | null>(null);
   const [returnOpen, setReturnOpen] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -70,7 +73,8 @@ export function PurchaseInvoicesPage() {
         setResult(r);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) {
           setResult({ items: [], total: 0, page, pageSize: PAGE_SIZE });
           setLoading(false);
@@ -79,7 +83,7 @@ export function PurchaseInvoicesPage() {
     return () => {
       live = false;
     };
-  }, [page, version]);
+  }, [page, version, reloadKey]);
 
   useEffect(() => {
     let live = true;
@@ -189,7 +193,9 @@ export function PurchaseInvoicesPage() {
         onPageChange={setPage}
         onRowClick={setSelected}
         getRowId={(r) => r.id}
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       {/* ── Invoice detail dialog ────────────────────────────────────────── */}
       <Dialog open={selected !== null} onOpenChange={(o) => !o && setSelected(null)}>

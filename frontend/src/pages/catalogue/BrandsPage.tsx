@@ -7,6 +7,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
@@ -55,6 +56,8 @@ export function BrandsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Brand | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -64,7 +67,8 @@ export function BrandsPage() {
         setBrands([...brs]);
         setProducts([...prods]);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load brands');
       })
       .finally(() => {
@@ -73,7 +77,7 @@ export function BrandsPage() {
     return () => {
       live = false;
     };
-  }, [dataVersion]);
+  }, [dataVersion, reloadKey]);
 
   const filteredBrands = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -237,7 +241,9 @@ export function BrandsPage() {
         getRowId={(b) => b.id}
         emptyTitle="No brands found"
         emptyDescription="Try a different search or add a brand."
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="max-w-md">

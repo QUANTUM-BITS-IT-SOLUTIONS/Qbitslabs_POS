@@ -6,6 +6,7 @@ import { Plus, Download, Wallet } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -75,6 +76,8 @@ export function ExpensesPage() {
     }
   }, [category, from, to, page]);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     void load();
   }, [load, dataVersion]);
@@ -92,11 +95,14 @@ export function ExpensesPage() {
         const sum = res.items.reduce((s, e) => s + e.amount, 0);
         setMonthTotal(sum);
       })
-      .catch(() => live && setMonthTotal(null));
+      .catch((e) => {
+        fail(e);
+        live && setMonthTotal(null)
+      });
     return () => {
       live = false;
     };
-  }, [dataVersion]);
+  }, [dataVersion, reloadKey]);
 
   const columns = useMemo<ColumnDef<Expense, unknown>[]>(
     () => [
@@ -318,7 +324,9 @@ export function ExpensesPage() {
         onPageChange={setPage}
         emptyTitle="No expenses found"
         emptyDescription="Try changing filters or add a new expense."
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">

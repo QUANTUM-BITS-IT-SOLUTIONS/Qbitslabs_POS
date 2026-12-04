@@ -51,6 +51,35 @@ export function apiProductToDomain(p: AnyObj): Product {
   const stock = baseToDisplay(stockBase, unit);
   const minStock = baseToDisplay(num(p.minStock), unit);
   const rawStatus = p.status as string;
+
+  const productSuppliers = (p.productSuppliers as AnyObj[] | undefined)?.map((ps) => ({
+    id: String(ps.id),
+    supplierId: String(ps.supplierId),
+    supplierName: String((ps.supplier as AnyObj)?.name ?? ''),
+    supplierCode: String((ps.supplier as AnyObj)?.supplierCode ?? ''),
+    purchasePrice: num(ps.purchasePrice),
+    isPreferred: Boolean(ps.isPreferred),
+  }));
+
+  const sellingUnits = (p.sellingUnits as AnyObj[] | undefined)?.map((su) => ({
+    id: String(su.id),
+    unitId: String(su.unitId),
+    unitCode: String((su.unit as AnyObj)?.code ?? ''),
+    unitName: String((su.unit as AnyObj)?.name ?? ''),
+    quantity: num(su.quantity),
+    sellingPrice: num(su.sellingPrice),
+    barcode: str(su.barcode),
+    isDefault: Boolean(su.isDefault),
+  }));
+
+  const batches = (p.batches as AnyObj[] | undefined)?.map((b) => ({
+    id: String(b.id),
+    batchNumber: String(b.batchNumber),
+    expiryDate: b.expiryDate ? String(b.expiryDate).slice(0, 10) : undefined,
+    quantity: num(b.quantity),
+    purchasePrice: num(b.purchasePrice),
+  }));
+
   return {
     id: String(p.id),
     name: String(p.name),
@@ -70,6 +99,9 @@ export function apiProductToDomain(p: AnyObj): Product {
     status: (rawStatus === 'out_of_stock' ? 'out_of_stock' : rawStatus) as Product['status'],
     hsnCode: str(p.hsnCode),
     description: str(p.description),
+    productSuppliers,
+    sellingUnits,
+    batches,
   };
 }
 

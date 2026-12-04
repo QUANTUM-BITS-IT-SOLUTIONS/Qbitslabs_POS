@@ -73,3 +73,60 @@ export class TransfersQueryDto extends PaginationQueryDto {
   @IsUUID()
   storeId?: string;
 }
+
+export class StockCountQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional() @IsOptional() @IsUUID() storeId?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() status?: string;
+}
+
+export class StockCountItemDto {
+  @ApiProperty() @IsUUID() productId: string;
+  @ApiPropertyOptional() @IsOptional() @Type(() => Number) @IsNumber() @Min(0) countedQty?: number;
+}
+
+export class CreateStockCountDto {
+  @ApiProperty() @IsUUID() storeId: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() notes?: string;
+  @ApiPropertyOptional({ type: [StockCountItemDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockCountItemDto)
+  items?: StockCountItemDto[];
+}
+
+export class UpdateStockCountItemDto {
+  @ApiProperty() @IsUUID() productId: string;
+  @ApiProperty() @Type(() => Number) @IsNumber() @Min(0) countedQty: number;
+}
+
+export class CompleteStockCountDto {
+  @ApiProperty({ type: [UpdateStockCountItemDto] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => UpdateStockCountItemDto)
+  items: UpdateStockCountItemDto[];
+}
+
+export class DamagedExpiredDto {
+  @ApiProperty() @IsUUID() productId: string;
+  @ApiPropertyOptional() @IsOptional() @IsUUID() storeId?: string;
+  @ApiProperty({ description: 'Quantity to write off (positive)' })
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0.0001)
+  quantity: number;
+  @ApiProperty({ enum: ['damaged', 'expired'] })
+  @IsIn(['damaged', 'expired'])
+  type: 'damaged' | 'expired';
+  @ApiProperty() @IsString() @IsNotEmpty() reason: string;
+}
+
+export class SupplierReturnDto {
+  @ApiProperty() @IsUUID() productId: string;
+  @ApiPropertyOptional() @IsOptional() @IsUUID() storeId?: string;
+  @ApiProperty() @Type(() => Number) @IsNumber() @Min(0.0001) quantity: number;
+  @ApiProperty() @IsUUID() supplierId: string;
+  @ApiProperty() @IsString() @IsNotEmpty() reason: string;
+}

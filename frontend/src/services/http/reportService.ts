@@ -2,6 +2,7 @@ import { api, qs } from '@/lib/api';
 import type {
   CategorySales,
   DashboardMetrics,
+  DimensionSales,
   PaymentBreakdown,
   Product,
   SalesPoint,
@@ -46,6 +47,9 @@ export const httpReportService: ReportService = {
       paymentBreakdown: (d.paymentBreakdown as PaymentBreakdown[]) ?? [],
       categorySales: (d.categorySales as CategorySales[]) ?? [],
       topProducts: (d.topProducts as TopProduct[]) ?? [],
+      byStore: (d.byStore as DimensionSales[]) ?? [],
+      byTerminal: (d.byTerminal as DimensionSales[]) ?? [],
+      byCashier: (d.byCashier as DimensionSales[]) ?? [],
       recentTransactions: ((d.recentTransactions as ApiObj[]) ?? []).map(apiSaleToInvoice),
     };
   },

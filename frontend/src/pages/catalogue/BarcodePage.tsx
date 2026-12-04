@@ -7,6 +7,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { ProductImage } from '@/components/common/ProductImage';
 import { Badge } from '@/components/ui/badge';
@@ -114,6 +115,8 @@ export function BarcodePage() {
   const [barcodeCode, setBarcodeCode] = useState('');
   const [savingBarcode, setSavingBarcode] = useState(false);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -121,7 +124,8 @@ export function BarcodePage() {
       .then((all) => {
         if (live) setProducts([...all]);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load barcodes');
       })
       .finally(() => {
@@ -130,7 +134,7 @@ export function BarcodePage() {
     return () => {
       live = false;
     };
-  }, [dataVersion]);
+  }, [dataVersion, reloadKey]);
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -311,7 +315,9 @@ export function BarcodePage() {
         getRowId={(p) => p.id}
         emptyTitle="No products found"
         emptyDescription="Try a different search or generate a barcode for a product."
-      />
+      
+        error={error}
+        onRetry={retry}/>
 
       <Dialog open={!!barcodeTarget} onOpenChange={(open) => !open && setBarcodeTarget(null)}>
         <DialogContent className="max-w-md">

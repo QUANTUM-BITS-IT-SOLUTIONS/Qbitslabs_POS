@@ -7,6 +7,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { StatCard } from '@/components/common/StatCard';
 import { ProductImage } from '@/components/common/ProductImage';
@@ -40,6 +41,8 @@ export function LowStockPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     setLoading(true);
@@ -49,7 +52,8 @@ export function LowStockPage() {
         setProducts(lowStock);
         setCategories([...cats]);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load low stock items');
       })
       .finally(() => {
@@ -58,7 +62,7 @@ export function LowStockPage() {
     return () => {
       live = false;
     };
-  }, [dataVersion]);
+  }, [dataVersion, reloadKey]);
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
 
@@ -194,7 +198,9 @@ export function LowStockPage() {
         getRowId={(p) => p.id}
         emptyTitle="No low-stock items"
         emptyDescription="Try a different search or restock items to clear low-stock alerts."
-      />
+      
+        error={error}
+        onRetry={retry}/>
     </div>
   );
 }

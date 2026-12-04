@@ -4,13 +4,18 @@ import type { ColumnDef } from '@tanstack/react-table';
 import {
   AlertTriangle,
   ArrowRight,
+  Award,
   Banknote,
   Boxes,
   CalendarClock,
+  HandCoins,
   Package,
+  Percent,
   Receipt,
   ShoppingCart,
   TrendingUp,
+  TrendingDown,
+  Users,
   Wallet,
 } from 'lucide-react';
 import {
@@ -30,9 +35,12 @@ import {
 } from 'recharts';
 import type {
   CategorySales,
+  Customer,
   DashboardMetrics,
+  DimensionSales,
   Invoice,
   PaymentBreakdown,
+  Product,
   SalesPoint,
   TopProduct,
 } from '@/shared';
@@ -40,13 +48,15 @@ import { PAYMENT_METHODS } from '@/shared';
 import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
 import { PageHeader } from '@/components/common/PageHeader';
-import { StatCard, MoneyStat } from '@/components/common/StatCard';
 import { DateRangePicker, type Preset } from '@/components/common/DateRangePicker';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
+  cn,
   daysAgoISO,
   formatCurrency,
   formatDate,
@@ -62,11 +72,36 @@ interface SalesSummary {
   paymentBreakdown: PaymentBreakdown[];
   categorySales: CategorySales[];
   topProducts: TopProduct[];
+  byStore: DimensionSales[];
+  byTerminal: DimensionSales[];
+  byCashier: DimensionSales[];
   recentTransactions: Invoice[];
+}
+
+interface CustomerIntel {
+  total: number;
+  active: number;
+  outstanding: number;
+  top: Customer[];
+}
+
+interface InventoryIntel {
+  items: Product[];
+  totalValue: number;
+  deadStock: Product[];
 }
 
 function initialRange(): { from: string; to: string } {
   return { from: daysAgoISO(6), to: toISODate(new Date()) };
+}
+
+function prevRange(from: string, to: string): { from: string; to: string } {
+  const fromD = new Date(`${from}T00:00:00`);
+  const toD = new Date(`${to}T00:00:00`);
+  const days = Math.max(1, Math.round((toD.getTime() - fromD.getTime()) / 86400000) + 1);
+  const prevTo = new Date(fromD.getTime() - 86400000);
+  const prevFrom = new Date(prevTo.getTime() - (days - 1) * 86400000);
+  return { from: toISODate(prevFrom), to: toISODate(prevTo) };
 }
 
 function methodLabel(method: string): string {
@@ -84,24 +119,157 @@ function trendLabel(date: string): string {
   return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
 }
 
+function pctDelta(curr: number, prev: number): { text: string; positive: boolean } | undefined {
+  if (!Number.isFinite(curr) || !Number.isFinite(prev)) return undefined;
+  if (prev === 0) {
+    return curr === 0 ? undefined : { text: curr > 0 ? 'New' : '—', positive: curr > 0 };
+  }
+  const pct = ((curr - prev) / Math.abs(prev)) * 100;
+  const arrow = pct >= 0 ? '▲' : '▼';
+  return { text: `${arrow} ${Math.abs(pct).toFixed(0)}%`, positive: pct >= 0 };
+}
+
+function KpiCard({
+  label,
+  definition,
+  value,
+  icon: Icon,
+  delta,
+  invertDelta,
+  hint,
+  onClick,
+}: {
+  label: string;
+  definition: string;
+  value: string;
+  icon: React.ComponentType<{ className?: string }>;
+  delta?: { text: string; positive: boolean };
+  invertDelta?: boolean;
+  hint?: string;
+  onClick?: () => void;
+}) {
+  const good = delta ? (invertDelta ? !delta.positive : delta.positive) : undefined;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={definition}
+      className="text-left transition-transform hover:-translate-y-0.5"
+    >
+      <Card className="h-full overflow-hidden">
+        <CardContent className="flex items-start justify-between p-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {label}
+            </p>
+            <p className="mt-1 truncate text-2xl font-semibold tabular-nums">{value}</p>
+            <div className="mt-1 flex items-center gap-2 text-xs">
+              {delta && (
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-0.5 font-medium',
+                    good ? 'text-success' : 'text-destructive',
+                  )}
+                >
+                  {delta.positive ? (
+                    <TrendingUp className="h-3 w-3" />
+                  ) : (
+                    <TrendingDown className="h-3 w-3" />
+                  )}
+                  {delta.text}
+                </span>
+              )}
+              {hint && <span className="text-muted-foreground">{hint}</span>}
+            </div>
+          </div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Icon className="h-5 w-5" />
+          </div>
+        </CardContent>
+      </Card>
+    </button>
+  );
+}
+
+function DimensionList({
+  title,
+  description,
+  data,
+}: {
+  title: string;
+  description: string;
+  data: DimensionSales[];
+}) {
+  const max = Math.max(...data.map((d) => d.sales), 1);
+  return (
+    <div>
+      <div className="mb-2">
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-xs text-muted-foreground">{description}</p>
+      </div>
+      {data.length === 0 ? (
+        <p className="py-6 text-center text-xs text-muted-foreground">No data in this period</p>
+      ) : (
+        <ul className="space-y-2">
+          {data.slice(0, 6).map((d) => (
+            <li key={d.name}>
+              <div className="flex items-center justify-between text-xs">
+                <span className="truncate font-medium">{d.name}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {formatCurrency(d.sales)} · {d.orders} orders
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${(d.sales / max) * 100}%` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function DashboardPage() {
   const navigate = useNavigate();
   const dataVersion = useDataVersion();
   const [preset, setPreset] = useState<Preset>('7d');
   const [range, setRange] = useState(initialRange);
   const [summary, setSummary] = useState<SalesSummary | null>(null);
+  const [prevSummary, setPrevSummary] = useState<SalesSummary | null>(null);
+  const [customers, setCustomers] = useState<CustomerIntel | null>(null);
+  const [inventory, setInventory] = useState<InventoryIntel | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const { error, fail, retry, reloadKey } = useTableError();
+
+  const prev = useMemo(() => prevRange(range.from, range.to), [range.from, range.to]);
 
   useEffect(() => {
     let live = true;
     setLoading(true);
-    services.reports
-      .salesSummary(range.from, range.to)
-      .then((d) => {
-        if (live) setSummary(d);
+    Promise.all([
+      services.reports.salesSummary(range.from, range.to),
+      services.reports.salesSummary(prev.from, prev.to),
+      services.reports.customerReport(),
+      services.reports.inventoryReport(),
+    ])
+      .then(([cur, prv, cust, inv]) => {
+        if (!live) return;
+        setSummary(cur);
+        setPrevSummary(prv);
+        setCustomers(cust);
+        setInventory(inv);
       })
-      .catch(() => {
-        if (live) setSummary(null);
+      .catch((e) => {
+        fail(e);
+        if (live) {
+          setSummary(null);
+          setPrevSummary(null);
+        }
       })
       .finally(() => {
         if (live) setLoading(false);
@@ -109,15 +277,23 @@ export function DashboardPage() {
     return () => {
       live = false;
     };
-  }, [range.from, range.to, dataVersion]);
+  }, [range.from, range.to, prev.from, prev.to, dataVersion, reloadKey, fail]);
 
   const metrics = summary?.metrics;
+  const prevMetrics = prevSummary?.metrics;
   const todayISO = useMemo(() => toISODate(new Date()), []);
-  // The summary reports range-level sales on todaySales; derive today's
-  // figure from the per-day trend instead.
   const todaySales = useMemo(
     () => summary?.trend.find((p) => p.date === todayISO)?.sales ?? 0,
     [summary, todayISO],
+  );
+
+  const lowStockItems = useMemo(
+    () =>
+      (inventory?.items ?? [])
+        .filter((p) => p.stock <= p.minStock)
+        .sort((a, b) => a.stock - b.stock)
+        .slice(0, 6),
+    [inventory],
   );
 
   const invoiceColumns = useMemo<ColumnDef<Invoice, unknown>[]>(
@@ -181,11 +357,41 @@ export function DashboardPage() {
     [],
   );
 
+  const customerColumns = useMemo<ColumnDef<Customer, unknown>[]>(
+    () => [
+      { accessorKey: 'name', header: 'Customer' },
+      {
+        accessorKey: 'totalPurchases',
+        header: 'Total purchases',
+        cell: ({ row }) => (
+          <span className="tabular-nums">{formatCurrency(row.original.totalPurchases)}</span>
+        ),
+      },
+      {
+        accessorKey: 'outstandingBalance',
+        header: 'Outstanding',
+        cell: ({ row }) => (
+          <span
+            className={cn(
+              'tabular-nums',
+              row.original.outstandingBalance > 0 && 'font-medium text-warning-foreground',
+            )}
+          >
+            {formatCurrency(row.original.outstandingBalance)}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
+
+  const d = (curr?: number, prevV?: number) => pctDelta(curr ?? 0, prevV ?? 0);
+
   return (
     <div className="page-container">
       <PageHeader
         title="Dashboard"
-        description="Overview of store performance for the selected period."
+        description="Business intelligence overview — sales, profit, inventory and customers."
         actions={
           <DateRangePicker
             preset={preset}
@@ -199,39 +405,136 @@ export function DashboardPage() {
         }
       />
 
-      {/* ─── Metrics ─────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-        <MoneyStat label="Today's sales" value={todaySales} icon={CalendarClock} />
-        <MoneyStat label="Total revenue" value={metrics?.totalRevenue ?? 0} icon={TrendingUp} />
-        <MoneyStat label="Gross profit" value={metrics?.grossProfit ?? 0} icon={Banknote} />
-        <MoneyStat label="Total expenses" value={metrics?.totalExpenses ?? 0} icon={Wallet} />
-        <MoneyStat
-          label="Average order value"
-          value={metrics?.averageOrderValue ?? 0}
-          icon={Receipt}
+      {/* ─── KPI cards ──────────────────────────────────────── */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
+        <KpiCard
+          label="Today's sales"
+          definition="Completed sales recorded today (store time)."
+          value={formatCurrency(todaySales)}
+          icon={CalendarClock}
+          hint="vs previous period daily avg"
         />
-        <StatCard
+        <KpiCard
+          label="Total revenue"
+          definition="Sum of grand totals for completed sales in the selected period."
+          value={formatCurrency(metrics?.totalRevenue ?? 0)}
+          icon={TrendingUp}
+          delta={d(metrics?.totalRevenue, prevMetrics?.totalRevenue)}
+          onClick={() => navigate('/reports/sales')}
+        />
+        <KpiCard
+          label="Gross profit"
+          definition="Revenue minus cost of goods sold (purchase price × qty) before expenses."
+          value={formatCurrency(metrics?.grossProfit ?? 0)}
+          icon={Banknote}
+          delta={d(metrics?.grossProfit, prevMetrics?.grossProfit)}
+          onClick={() => navigate('/reports/profit')}
+        />
+        <KpiCard
+          label="Net profit"
+          definition="Gross profit minus operating expenses for the period."
+          value={formatCurrency(metrics?.netProfit ?? 0)}
+          icon={HandCoins}
+          delta={d(metrics?.netProfit, prevMetrics?.netProfit)}
+        />
+        <KpiCard
+          label="Total expenses"
+          definition="All recorded expenses in the selected period."
+          value={formatCurrency(metrics?.totalExpenses ?? 0)}
+          icon={Wallet}
+          delta={d(metrics?.totalExpenses, prevMetrics?.totalExpenses)}
+          invertDelta
+          onClick={() => navigate('/finance/expenses')}
+        />
+        <KpiCard
+          label="Avg order value"
+          definition="Total revenue ÷ number of completed transactions."
+          value={formatCurrency(metrics?.averageOrderValue ?? 0)}
+          icon={Receipt}
+          delta={d(metrics?.averageOrderValue, prevMetrics?.averageOrderValue)}
+        />
+        <KpiCard
           label="Transactions"
+          definition="Count of completed sales invoices in the period."
           value={formatNumber(metrics?.transactions ?? 0)}
           icon={ShoppingCart}
-          hint={`${formatDate(range.from)} – ${formatDate(range.to)}`}
+          delta={d(metrics?.transactions, prevMetrics?.transactions)}
+          onClick={() => navigate('/sales/history')}
         />
-        <StatCard
+        <KpiCard
+          label="Returns"
+          definition="Total value of sale returns processed in the period."
+          value={formatCurrency(metrics?.returnsTotal ?? 0)}
+          icon={TrendingDown}
+          delta={d(metrics?.returnsTotal, prevMetrics?.returnsTotal)}
+          invertDelta
+          onClick={() => navigate('/sales/returns')}
+        />
+        <KpiCard
+          label="Tax collected"
+          definition="GST collected on sales in the period."
+          value={formatCurrency(metrics?.taxTotal ?? 0)}
+          icon={Percent}
+          delta={d(metrics?.taxTotal, prevMetrics?.taxTotal)}
+          onClick={() => navigate('/reports/gst')}
+        />
+        <KpiCard
+          label="Discounts"
+          definition="Total bill and line discounts given in the period."
+          value={formatCurrency(metrics?.discountTotal ?? 0)}
+          icon={Award}
+          delta={d(metrics?.discountTotal, prevMetrics?.discountTotal)}
+          invertDelta
+        />
+        <KpiCard
           label="Products"
+          definition="Active products in the catalogue."
           value={formatNumber(metrics?.totalProducts ?? 0)}
           icon={Package}
+          onClick={() => navigate('/catalogue/products')}
         />
-        <StatCard
-          label="Low stock items"
+        <KpiCard
+          label="Low stock"
+          definition="Products at or below their minimum stock level."
           value={formatNumber(metrics?.lowStockProducts ?? 0)}
           icon={AlertTriangle}
-          trend={
-            metrics && metrics.lowStockProducts > 0
-              ? { value: 'Needs attention', positive: false }
-              : undefined
-          }
+          hint={metrics && metrics.lowStockProducts > 0 ? 'Needs attention' : 'Healthy'}
+          onClick={() => navigate('/inventory/low-stock')}
         />
-        <MoneyStat label="Inventory value" value={metrics?.inventoryValue ?? 0} icon={Boxes} />
+      </div>
+
+      {/* ─── Row 2 KPIs: inventory + customers ──────────────── */}
+      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <KpiCard
+          label="Inventory value"
+          definition="Stock on hand valued at purchase price."
+          value={formatCurrency(metrics?.inventoryValue ?? inventory?.totalValue ?? 0)}
+          icon={Boxes}
+          onClick={() => navigate('/inventory/overview')}
+        />
+        <KpiCard
+          label="Outstanding credit"
+          definition="Total customer khata balances owed to the store."
+          value={formatCurrency(customers?.outstanding ?? 0)}
+          icon={HandCoins}
+          hint={`${formatNumber(customers?.active ?? 0)} active customers`}
+          onClick={() => navigate('/parties/customers')}
+        />
+        <KpiCard
+          label="Dead stock items"
+          definition="Products with zero stock that have never been sold."
+          value={formatNumber(inventory?.deadStock.length ?? 0)}
+          icon={Package}
+          hint="Never sold"
+          onClick={() => navigate('/reports/inventory')}
+        />
+        <KpiCard
+          label="Total customers"
+          definition="Registered customers in the system."
+          value={formatNumber(customers?.total ?? 0)}
+          icon={Users}
+          onClick={() => navigate('/parties/customers')}
+        />
       </div>
 
       {/* ─── Sales trend ─────────────────────────────────────── */}
@@ -292,8 +595,51 @@ export function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* ─── Breakdowns ──────────────────────────────────────── */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      {/* ─── Profit bridge + payment/category ──────────────── */}
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Profit bridge</CardTitle>
+            <CardDescription>Revenue → profit for the period</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {loading || !metrics ? (
+              <Skeleton className="h-56 w-full" />
+            ) : (
+              <div className="space-y-2 text-sm">
+                {[
+                  { label: 'Gross revenue', value: metrics.totalRevenue, strong: true },
+                  { label: 'Discounts', value: -metrics.discountTotal },
+                  { label: 'Returns', value: -metrics.returnsTotal },
+                  { label: 'Tax collected (memo)', value: metrics.taxTotal, muted: true },
+                  { label: 'Cost of goods sold', value: -(metrics.totalRevenue - metrics.grossProfit) },
+                  { label: 'Gross profit', value: metrics.grossProfit, strong: true },
+                  { label: 'Operating expenses', value: -metrics.totalExpenses },
+                  { label: 'Net profit', value: metrics.netProfit, strong: true, hero: true },
+                ].map((r) => (
+                  <div
+                    key={r.label}
+                    className={cn(
+                      'flex items-center justify-between rounded px-2 py-1.5',
+                      r.hero && 'bg-primary/10 font-semibold',
+                    )}
+                  >
+                    <span className={cn(r.muted && 'text-muted-foreground')}>{r.label}</span>
+                    <span className="tabular-nums">{formatCurrency(r.value)}</span>
+                  </div>
+                ))}
+                <p className="pt-1 text-xs text-muted-foreground">
+                  Margin:{' '}
+                  {metrics.totalRevenue > 0
+                    ? `${((metrics.netProfit / metrics.totalRevenue) * 100).toFixed(1)}%`
+                    : '—'}{' '}
+                  net margin
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Payment breakdown</CardTitle>
@@ -301,21 +647,21 @@ export function DashboardPage() {
           </CardHeader>
           <CardContent>
             {loading || !summary ? (
-              <Skeleton className="h-64 w-full" />
+              <Skeleton className="h-56 w-full" />
             ) : summary.paymentBreakdown.length === 0 ? (
-              <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
+              <div className="flex h-56 items-center justify-center text-sm text-muted-foreground">
                 No payments in this period
               </div>
             ) : (
-              <div className="h-64">
+              <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={summary.paymentBreakdown}
                       dataKey="amount"
                       nameKey="method"
-                      innerRadius={55}
-                      outerRadius={85}
+                      innerRadius={45}
+                      outerRadius={75}
                       paddingAngle={2}
                     >
                       {summary.paymentBreakdown.map((_, i) => (
@@ -346,13 +692,13 @@ export function DashboardPage() {
           </CardHeader>
           <CardContent>
             {loading || !summary ? (
-              <Skeleton className="h-64 w-full" />
+              <Skeleton className="h-56 w-full" />
             ) : summary.categorySales.length === 0 ? (
-              <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
+              <div className="flex h-56 items-center justify-center text-sm text-muted-foreground">
                 No category sales in this period
               </div>
             ) : (
-              <div className="h-64">
+              <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={summary.categorySales}
@@ -373,7 +719,7 @@ export function DashboardPage() {
                     <YAxis
                       type="category"
                       dataKey="category"
-                      width={110}
+                      width={100}
                       tick={{ fontSize: 11 }}
                       stroke="hsl(var(--muted-foreground))"
                     />
@@ -385,6 +731,130 @@ export function DashboardPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* ─── Dimension breakdowns ────────────────────────────── */}
+      <Card className="mt-4">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">Sales by dimension</CardTitle>
+          <CardDescription>Revenue split across stores, terminals and cashiers</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading || !summary ? (
+            <Skeleton className="h-48 w-full" />
+          ) : (
+            <div className="grid gap-6 md:grid-cols-3">
+              <DimensionList
+                title="By store"
+                description="Revenue per store location"
+                data={summary.byStore}
+              />
+              <DimensionList
+                title="By terminal"
+                description="Revenue per billing terminal"
+                data={summary.byTerminal}
+              />
+              <DimensionList
+                title="By cashier"
+                description="Revenue per cashier"
+                data={summary.byCashier}
+              />
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* ─── Inventory + customer intelligence ──────────────── */}
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
+            <div>
+              <CardTitle className="text-base">Inventory intelligence</CardTitle>
+              <CardDescription>
+                {formatNumber(metrics?.lowStockProducts ?? 0)} low-stock ·{' '}
+                {formatNumber(inventory?.deadStock.length ?? 0)} dead stock ·{' '}
+                {formatCurrency(inventory?.totalValue ?? 0)} stock value
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-xs"
+              onClick={() => navigate('/inventory/low-stock')}
+            >
+              View all
+              <ArrowRight className="ml-1 h-3.5 w-3.5" />
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <Skeleton className="h-48 w-full" />
+            ) : lowStockItems.length === 0 ? (
+              <div className="flex h-48 flex-col items-center justify-center text-sm text-muted-foreground">
+                <AlertTriangle className="mb-2 h-6 w-6" />
+                All stock levels are healthy
+              </div>
+            ) : (
+              <ul className="divide-y">
+                {lowStockItems.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between py-2 text-sm">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{p.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {p.sku} · min {p.minStock} {p.unit}
+                      </p>
+                    </div>
+                    <Badge
+                      variant={p.stock <= 0 ? 'destructive' : 'secondary'}
+                      className="tabular-nums"
+                    >
+                      {p.stock} {p.unit}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
+            <div>
+              <CardTitle className="text-base">Customer intelligence</CardTitle>
+              <CardDescription>
+                {formatNumber(customers?.total ?? 0)} customers ·{' '}
+                {formatCurrency(customers?.outstanding ?? 0)} outstanding
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-xs"
+              onClick={() => navigate('/parties/customers')}
+            >
+              View all
+              <ArrowRight className="ml-1 h-3.5 w-3.5" />
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <Skeleton className="h-48 w-full" />
+            ) : !customers || customers.top.length === 0 ? (
+              <div className="flex h-48 items-center justify-center text-sm text-muted-foreground">
+                No customer data yet
+              </div>
+            ) : (
+              <DataTable
+                columns={customerColumns}
+                data={customers.top.slice(0, 6)}
+                getRowId={(c) => c.id}
+                onRowClick={() => navigate('/parties/customers')}
+                emptyTitle="No customers"
+                dense
+              />
             )}
           </CardContent>
         </Card>
@@ -406,6 +876,8 @@ export function DashboardPage() {
               emptyTitle="No product sales"
               emptyDescription="No products were sold in the selected period."
               dense
+              error={error}
+              onRetry={retry}
             />
           </CardContent>
         </Card>

@@ -6,9 +6,14 @@ import { paginate, PagedResult } from '../../common/dto/pagination.dto';
 import type { AuthUser } from '../../common/guards/jwt-auth.guard';
 import {
   AdjustmentDto,
+  CompleteStockCountDto,
+  CreateStockCountDto,
   CreateTransferDto,
+  DamagedExpiredDto,
   InventoryQueryDto,
   LedgerQueryDto,
+  StockCountQueryDto,
+  SupplierReturnDto,
   TransfersQueryDto,
 } from './dto/inventory.dto';
 
@@ -359,5 +364,287 @@ export class InventoryService {
         include: { items: true },
       });
     });
+  }
+
+  // ── Stock counts ──────────────────────────────────────────────────────
+
+  async listStockCounts(q: StockCountQueryDto): Promise<PagedResult<unknown>> {
+    const where: Prisma.StockCountWhereInput = {};
+    if (q.storeId) where.storeId = q.storeId;
+    if (q.status) where.status = q.status;
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.stockCount.findMany({
+        where,
+        ...paginate(q.page, q.pageSize),
+        orderBy: { createdAt: 'desc' },
+        include: {
+          store: { select: { id: true, code: true, name: true } },
+          _count: { select: { items: true } },
+        },
+      }),
+      this.prisma.stockCount.count({ where }),
+    ]);
+    return { items, total, page: q.page ?? 1, pageSize: q.pageSize ?? 20 };
+  }
+
+  async getStockCount(id: string) {
+    const count = await this.prisma.stockCount.findUnique({
+      where: { id },
+      include: {
+        store: { select: { id: true, code: true, name: true } },
+        items: {
+          include: {
+            product: {
+              select: {
+                id: true,
+                sku: true,
+                name: true,
+                unit: { select: { code: true, name: true } },
+              },
+            },
+          },
+          orderBy: { product: { name: 'asc' } },
+        },
+      },
+    });
+    if (!count) throw new NotFoundException('Stock count not found');
+    return count;
+  }
+
+  async createStockCount(dto: CreateStockCountDto, user: AuthUser) {
+    const storeId = dto.storeId ?? user.storeId;
+    if (!storeId) throw new BadRequestException('storeId is required');
+
+    // Snapshot current stock for all active products at this store.
+    const balances = await this.prisma.stockBalance.findMany({
+      where: { storeId },
+      include: { product: { select: { id: true, isArchived: true, status: true } } },
+    });
+    const items = balances
+      .filter((b) => !b.product.isArchived && b.product.status !== 'inactive')
+      .map((b) => ({
+        productId: b.productId,
+        systemQty: b.quantity,
+      }));
+
+    // Merge any explicitly provided counted quantities.
+    const provided = new Map((dto.items ?? []).map((i) => [i.productId, i.countedQty]));
+    for (const item of items) {
+      const counted = provided.get(item.productId);
+      if (counted !== undefined) {
+        (item as { countedQty?: number }).countedQty = counted;
+      }
+    }
+
+    return this.prisma.stockCount.create({
+      data: {
+        storeId,
+        notes: dto.notes,
+        status: 'in_progress',
+        createdById: user.id,
+        items: {
+          create: items.map((i) => ({
+            productId: i.productId,
+            systemQty: i.systemQty,
+            countedQty: (i as { countedQty?: number }).countedQty ?? null,
+          })),
+        },
+      },
+      include: { items: true },
+    });
+  }
+
+  async updateStockCountItem(countId: string, productId: string, countedQty: number) {
+    const item = await this.prisma.stockCountItem.findFirst({
+      where: { countId, productId },
+    });
+    if (!item) throw new NotFoundException('Stock count item not found');
+    const variance = new Prisma.Decimal(countedQty).sub(item.systemQty);
+    return this.prisma.stockCountItem.update({
+      where: { id: item.id },
+      data: { countedQty, variance },
+    });
+  }
+
+  async completeStockCount(id: string, dto: CompleteStockCountDto, user: AuthUser) {
+    return this.prisma.$transaction(async (tx) => {
+      const count = await tx.stockCount.findUnique({
+        where: { id },
+        include: { items: true },
+      });
+      if (!count) throw new NotFoundException('Stock count not found');
+      if (count.status === 'completed') throw new BadRequestException('Stock count already completed');
+      if (count.status === 'cancelled') throw new BadRequestException('Stock count was cancelled');
+
+      const itemMap = new Map(count.items.map((i) => [i.productId, i]));
+      const movements: { productId: string; delta: Prisma.Decimal }[] = [];
+
+      for (const input of dto.items) {
+        const item = itemMap.get(input.productId);
+        if (!item) continue;
+        const variance = new Prisma.Decimal(input.countedQty).sub(item.systemQty);
+        if (!variance.isZero()) {
+          movements.push({ productId: input.productId, delta: variance });
+        }
+        await tx.stockCountItem.update({
+          where: { id: item.id },
+          data: { countedQty: input.countedQty, variance },
+        });
+      }
+
+      // Apply variances as stock_count movements.
+      for (const m of movements) {
+        const balance = await tx.stockBalance.findUnique({
+          where: { productId_storeId: { productId: m.productId, storeId: count.storeId } },
+        });
+        const current = new Prisma.Decimal(balance?.quantity ?? 0);
+        const next = current.add(m.delta);
+        if (next.lt(0)) {
+          throw new BadRequestException(
+            `Stock count variance would make stock negative for product ${m.productId}`,
+          );
+        }
+        await tx.stockBalance.upsert({
+          where: { productId_storeId: { productId: m.productId, storeId: count.storeId } },
+          create: { productId: m.productId, storeId: count.storeId, quantity: next },
+          update: { quantity: next },
+        });
+        await tx.stockMovement.create({
+          data: {
+            productId: m.productId,
+            storeId: count.storeId,
+            type: 'stock_count',
+            quantity: m.delta,
+            reason: `Stock count ${count.id}`,
+            referenceId: count.id,
+            createdById: user.id,
+          },
+        });
+      }
+
+      return tx.stockCount.update({
+        where: { id },
+        data: { status: 'completed', completedAt: new Date() },
+        include: { items: { include: { product: { select: { id: true, name: true, sku: true } } } } },
+      });
+    });
+  }
+
+  async cancelStockCount(id: string) {
+    const count = await this.prisma.stockCount.findUnique({ where: { id } });
+    if (!count) throw new NotFoundException('Stock count not found');
+    if (count.status === 'completed') throw new BadRequestException('Cannot cancel completed stock count');
+    return this.prisma.stockCount.update({
+      where: { id },
+      data: { status: 'cancelled' },
+    });
+  }
+
+  // ── Damaged / expired write-offs ──────────────────────────────────────
+
+  async writeOff(dto: DamagedExpiredDto, user: AuthUser) {
+    const storeId = dto.storeId ?? user.storeId;
+    if (!storeId) throw new BadRequestException('storeId is required');
+    const type = dto.type === 'damaged' ? 'damaged' : 'expired';
+
+    return this.prisma.$transaction(async (tx) => {
+      const balance = await tx.stockBalance.findUnique({
+        where: { productId_storeId: { productId: dto.productId, storeId } },
+      });
+      const current = new Prisma.Decimal(balance?.quantity ?? 0);
+      const delta = new Prisma.Decimal(dto.quantity).neg();
+      const next = current.add(delta);
+      if (next.lt(0)) {
+        throw new BadRequestException('Insufficient stock for write-off');
+      }
+      await tx.stockBalance.update({
+        where: { id: balance!.id },
+        data: { quantity: next },
+      });
+      const movement = await tx.stockMovement.create({
+        data: {
+          productId: dto.productId,
+          storeId,
+          type: type as StockMovementType,
+          quantity: delta,
+          reason: dto.reason,
+          createdById: user.id,
+        },
+      });
+      return { movement, newQty: next };
+    });
+  }
+
+  // ── Supplier returns ──────────────────────────────────────────────────
+
+  async supplierReturn(dto: SupplierReturnDto, user: AuthUser) {
+    const storeId = dto.storeId ?? user.storeId;
+    if (!storeId) throw new BadRequestException('storeId is required');
+
+    return this.prisma.$transaction(async (tx) => {
+      const balance = await tx.stockBalance.findUnique({
+        where: { productId_storeId: { productId: dto.productId, storeId } },
+      });
+      const current = new Prisma.Decimal(balance?.quantity ?? 0);
+      const delta = new Prisma.Decimal(dto.quantity).neg();
+      const next = current.add(delta);
+      if (next.lt(0)) {
+        throw new BadRequestException('Insufficient stock for supplier return');
+      }
+      await tx.stockBalance.update({
+        where: { id: balance!.id },
+        data: { quantity: next },
+      });
+      const movement = await tx.stockMovement.create({
+        data: {
+          productId: dto.productId,
+          storeId,
+          type: 'supplier_return',
+          quantity: delta,
+          reason: dto.reason,
+          createdById: user.id,
+        },
+      });
+      return { movement, newQty: next };
+    });
+  }
+
+  // ── Price history ─────────────────────────────────────────────────────
+
+  async getPriceHistory(productId: string) {
+    return this.prisma.priceHistory.findMany({
+      where: { productId },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+  }
+
+  // ── Reorder alerts ────────────────────────────────────────────────────
+
+  async reorderAlerts() {
+    const products = await this.prisma.product.findMany({
+      where: { isArchived: false, status: { not: 'inactive' }, minStock: { gt: 0 } },
+      include: {
+        unit: { select: { code: true, name: true } },
+        stockBalances: { select: { quantity: true } },
+      },
+    });
+    return products
+      .map((p) => {
+        const total = p.stockBalances.reduce((s, b) => s + Number(b.quantity), 0);
+        const min = Number(p.minStock);
+        return {
+          productId: p.id,
+          sku: p.sku,
+          name: p.name,
+          unit: p.unit,
+          currentStock: total,
+          minStock: min,
+          deficit: Math.max(0, min - total),
+          status: total <= 0 ? 'out_of_stock' : total <= min ? 'low_stock' : 'ok',
+        };
+      })
+      .filter((p) => p.status !== 'ok')
+      .sort((a, b) => b.deficit - a.deficit);
   }
 }

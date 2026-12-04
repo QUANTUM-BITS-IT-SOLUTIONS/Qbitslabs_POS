@@ -9,6 +9,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,7 @@ export function HeldBillsPage() {
   const [resuming, setResuming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Invoice | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const { error, fail, retry, reloadKey } = useTableError();
 
   const load = useCallback(() => {
     let live = true;
@@ -55,11 +57,17 @@ export function HeldBillsPage() {
     services.invoices
       .getHeldBills()
       .then((r) => live && setRows(r))
+      .catch((e) => {
+        if (live) {
+          fail(e);
+          toast.error('Failed to load held bills');
+        }
+      })
       .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
-  }, []);
+  }, [reloadKey, fail]);
 
   useEffect(() => load(), [load, version]);
 
@@ -176,6 +184,8 @@ export function HeldBillsPage() {
         emptyTitle="No held bills"
         emptyDescription="Use Hold Bill (Ctrl+H) on the POS screen to park a bill here."
         getRowId={(r) => r.id}
+        error={error}
+        onRetry={retry}
       />
 
       <ConfirmDialog

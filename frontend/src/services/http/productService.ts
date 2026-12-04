@@ -96,4 +96,45 @@ export const httpProductService: ProductService = {
   all(): Product[] {
     return [];
   },
+
+  // ── Sub-resources ─────────────────────────────────────────────────────
+
+  async addSupplier(productId: string, input: { supplierId: string; purchasePrice: number; isPreferred?: boolean }) {
+    const { data } = await api.post<ApiObj>(`/products/${productId}/suppliers`, input);
+    return data;
+  },
+
+  async removeSupplier(productId: string, supplierId: string) {
+    await api.delete(`/products/${productId}/suppliers/${supplierId}`);
+  },
+
+  async addSellingUnit(productId: string, input: { unitId: string; quantity: number; sellingPrice: number; barcode?: string; isDefault?: boolean }) {
+    const { data } = await api.post<ApiObj>(`/products/${productId}/selling-units`, input);
+    return data;
+  },
+
+  async removeSellingUnit(productId: string, unitId: string) {
+    await api.delete(`/products/${productId}/selling-units/${unitId}`);
+  },
+
+  async addBatch(productId: string, input: { batchNumber: string; expiryDate?: string; quantity: number; purchasePrice: number }) {
+    const { data } = await api.post<ApiObj>(`/products/${productId}/batches`, input);
+    return data;
+  },
+
+  async removeBatch(productId: string, batchId: string) {
+    await api.delete(`/products/${productId}/batches/${batchId}`);
+  },
+
+  // ── Bulk ──────────────────────────────────────────────────────────────
+
+  async exportAll() {
+    const { data } = await api.get<ApiObj>('/products/export');
+    return data as { exportedAt: string; count: number; products: Record<string, unknown>[] };
+  },
+
+  async importMany(products: Record<string, unknown>[]) {
+    const { data } = await api.post<ApiObj>('/products/import', { products });
+    return data as { created: number; updated: number; skipped: number; errors: string[] };
+  },
 };

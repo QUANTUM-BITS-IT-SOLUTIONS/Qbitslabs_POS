@@ -8,9 +8,12 @@ import type {
   Invoice,
   KhataEntry,
   Notification,
+  PriceHistoryEntry,
   Product,
   PurchaseOrder,
+  ReorderAlert,
   Role,
+  StockCount,
   StockMovement,
   StockTransfer,
   Store,
@@ -51,6 +54,16 @@ export interface ProductService {
   update(id: string, input: Partial<Product>): Promise<Product>;
   remove(id: string): Promise<void>;
   all(): Product[];
+  // Sub-resources
+  addSupplier(productId: string, input: { supplierId: string; purchasePrice: number; isPreferred?: boolean }): Promise<unknown>;
+  removeSupplier(productId: string, supplierId: string): Promise<void>;
+  addSellingUnit(productId: string, input: { unitId: string; quantity: number; sellingPrice: number; barcode?: string; isDefault?: boolean }): Promise<unknown>;
+  removeSellingUnit(productId: string, unitId: string): Promise<void>;
+  addBatch(productId: string, input: { batchNumber: string; expiryDate?: string; quantity: number; purchasePrice: number }): Promise<unknown>;
+  removeBatch(productId: string, batchId: string): Promise<void>;
+  // Bulk
+  exportAll(): Promise<{ exportedAt: string; count: number; products: Record<string, unknown>[] }>;
+  importMany(products: Record<string, unknown>[]): Promise<{ created: number; updated: number; skipped: number; errors: string[] }>;
 }
 
 export interface CategoryService {
@@ -86,6 +99,7 @@ export interface InvoiceService {
   completeSale(
     input: Omit<Invoice, 'id' | 'invoiceNumber' | 'status' | 'createdAt' | 'type'> & {
       type?: Invoice['type'];
+      clientRef?: string;
     },
   ): Promise<Invoice>;
   returnSale(
@@ -117,6 +131,19 @@ export interface InventoryService {
   ): Promise<StockTransfer>;
   receiveTransfer(id: string): Promise<StockTransfer>;
   valuation(): Promise<{ totalValue: number; totalCost: number; items: number }>;
+  // Stock counts
+  stockCounts(q?: { storeId?: string; status?: string; page?: number }): Promise<PagedResult<StockCount>>;
+  getStockCount(id: string): Promise<StockCount>;
+  createStockCount(input: { storeId?: string; notes?: string }): Promise<StockCount>;
+  updateStockCountItem(countId: string, productId: string, countedQty: number): Promise<unknown>;
+  completeStockCount(countId: string, items: { productId: string; countedQty: number }[]): Promise<StockCount>;
+  cancelStockCount(id: string): Promise<StockCount>;
+  // Write-offs & supplier returns
+  writeOff(input: { productId: string; quantity: number; type: 'damaged' | 'expired'; reason: string; storeId?: string }): Promise<StockMovement>;
+  supplierReturn(input: { productId: string; quantity: number; supplierId: string; reason: string; storeId?: string }): Promise<StockMovement>;
+  // Price history & alerts
+  priceHistory(productId: string): Promise<PriceHistoryEntry[]>;
+  reorderAlerts(): Promise<ReorderAlert[]>;
 }
 
 export interface CustomerService {
@@ -176,6 +203,9 @@ export interface ReportService {
     paymentBreakdown: import('@/shared').PaymentBreakdown[];
     categorySales: import('@/shared').CategorySales[];
     topProducts: import('@/shared').TopProduct[];
+    byStore: import('@/shared').DimensionSales[];
+    byTerminal: import('@/shared').DimensionSales[];
+    byCashier: import('@/shared').DimensionSales[];
     recentTransactions: Invoice[];
   }>;
   profitSummary(

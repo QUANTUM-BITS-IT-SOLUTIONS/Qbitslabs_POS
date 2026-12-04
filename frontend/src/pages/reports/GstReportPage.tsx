@@ -4,6 +4,7 @@ import { Download, Landmark, Percent, Printer, Receipt } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { DateRangePicker, type Preset } from '@/components/common/DateRangePicker';
 import { Button } from '@/components/ui/button';
@@ -36,16 +37,19 @@ export function GstReportPage() {
   const [data, setData] = useState<GstData | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
       setData(await services.reports.gstReport(from, to));
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load GST report');
     } finally {
       setLoading(false);
     }
-  }, [from, to]);
+  }, [from, to, reloadKey]);
 
   useEffect(() => {
     void load();
@@ -172,7 +176,9 @@ export function GstReportPage() {
               data={data.byRate}
               dense
               emptyTitle="No taxable sales in period"
-            />
+            
+        error={error}
+        onRetry={retry}/>
           </>
         )}
       </div>

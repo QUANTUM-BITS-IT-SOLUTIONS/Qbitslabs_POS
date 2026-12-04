@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from './EmptyState';
+import { ErrorState, type ErrorKind } from './ErrorState';
 import { cn } from '@/lib/utils';
 
 export interface DataTableProps<T> {
@@ -35,6 +36,10 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void;
   className?: string;
   dense?: boolean;
+  error?: ErrorKind | null;
+  errorMessage?: string;
+  onRetry?: () => void;
+  retrying?: boolean;
 }
 
 export function DataTable<T>({
@@ -52,6 +57,10 @@ export function DataTable<T>({
   onRowClick,
   className,
   dense,
+  error,
+  errorMessage,
+  onRetry,
+  retrying,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -80,6 +89,18 @@ export function DataTable<T>({
           </div>
         ))}
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        kind={error}
+        description={errorMessage}
+        onRetry={onRetry}
+        retrying={retrying}
+        className={className}
+      />
     );
   }
 

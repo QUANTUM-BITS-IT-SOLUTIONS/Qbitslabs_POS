@@ -5,6 +5,7 @@ import { Download, HandCoins, Printer, Truck, Users } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,8 @@ export function SupplierReportPage() {
   const [top, setTop] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -30,12 +33,13 @@ export function SupplierReportPage() {
       setActive(res.active);
       setPayable(res.payable);
       setTop(res.top);
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load supplier report');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     void load();
@@ -177,7 +181,9 @@ export function SupplierReportPage() {
                 <CardTitle className="text-sm">Top suppliers by purchases</CardTitle>
               </CardHeader>
               <CardContent>
-                <DataTable columns={columns} data={top} dense emptyTitle="No suppliers" />
+                <DataTable columns={columns} data={top} dense emptyTitle="No suppliers" 
+        error={error}
+        onRetry={retry}/>
               </CardContent>
             </Card>
           </>

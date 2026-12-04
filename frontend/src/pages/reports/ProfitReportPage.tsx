@@ -15,6 +15,7 @@ import { Download, Percent, Printer, TrendingUp } from 'lucide-react';
 import { services } from '@/services';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { StatCard } from '@/components/common/StatCard';
 import { DateRangePicker, type Preset } from '@/components/common/DateRangePicker';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +52,8 @@ export function ProfitReportPage() {
   const [chartData, setChartData] = useState<{ name: string; profit: number }[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -81,12 +84,13 @@ export function ProfitReportPage() {
       merged.sort((a, b) => b.profit - a.profit);
       setRows(merged);
       setChartData(profit.byCategory.map((b) => ({ name: b.name, profit: b.profit })));
-    } catch {
+    } catch (e) {
+        fail(e);
       toast.error('Failed to load profit report');
     } finally {
       setLoading(false);
     }
-  }, [from, to]);
+  }, [from, to, reloadKey]);
 
   useEffect(() => {
     void load();
@@ -224,7 +228,9 @@ export function ProfitReportPage() {
             </Card>
 
             <h2 className="mb-2 text-sm font-semibold">Revenue vs cost vs profit by category</h2>
-            <DataTable columns={columns} data={rows} dense emptyTitle="No data in period" />
+            <DataTable columns={columns} data={rows} dense emptyTitle="No data in period" 
+        error={error}
+        onRetry={retry}/>
             <p className="mt-2 text-xs text-muted-foreground">
               Cost is estimated as revenue minus reported profit per category.
             </p>

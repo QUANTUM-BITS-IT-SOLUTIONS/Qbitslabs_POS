@@ -13,6 +13,7 @@ import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
+import { useTableError } from '@/hooks/useTableError';
 import { SearchInput } from '@/components/common/SearchInput';
 import { StatCard, MoneyStat } from '@/components/common/StatCard';
 import { ProductImage } from '@/components/common/ProductImage';
@@ -81,6 +82,8 @@ export function StockOverviewPage() {
   const [valuation, setValuation] = useState<Valuation | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
 
+  const { error, fail, retry, reloadKey } = useTableError();
+
   useEffect(() => {
     let live = true;
     setSummaryLoading(true);
@@ -95,7 +98,8 @@ export function StockOverviewPage() {
         setProducts([...allProducts]);
         setValuation(val);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load stock summary');
       })
       .finally(() => {
@@ -104,7 +108,7 @@ export function StockOverviewPage() {
     return () => {
       live = false;
     };
-  }, [dataVersion]);
+  }, [dataVersion, reloadKey]);
 
   useEffect(() => {
     let live = true;
@@ -121,7 +125,8 @@ export function StockOverviewPage() {
         setItems(res.items);
         setTotal(res.total);
       })
-      .catch(() => {
+      .catch((e) => {
+        fail(e);
         if (live) toast.error('Failed to load stock overview');
       })
       .finally(() => {
@@ -130,7 +135,7 @@ export function StockOverviewPage() {
     return () => {
       live = false;
     };
-  }, [search, categoryId, status, page, dataVersion]);
+  }, [search, categoryId, status, page, dataVersion, reloadKey]);
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
   const counts = useMemo(() => {
@@ -301,7 +306,9 @@ export function StockOverviewPage() {
         getRowId={(p) => p.id}
         emptyTitle="No stock records"
         emptyDescription="Try changing the search or filters."
-      />
+      
+        error={error}
+        onRetry={retry}/>
     </div>
   );
 }
