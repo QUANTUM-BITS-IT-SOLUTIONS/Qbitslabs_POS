@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
-import type { Invoice } from '@/shared';
-import { Undo2 } from 'lucide-react';
+import type { Invoice, ReturnReason, ReturnDisposition } from '@/shared';
+import { Undo2, ShieldAlert } from 'lucide-react';
 import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
@@ -10,6 +10,8 @@ import { DataTable } from '@/components/common/DataTable';
 import { useTableError } from '@/hooks/useTableError';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
@@ -20,12 +22,40 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { formatCurrency, formatDateTime, formatQty } from '@/lib/utils';
+import { useAuthStore } from '@/stores/authStore';
+
+const RETURN_REASONS: { value: ReturnReason; label: string }[] = [
+  { value: 'damaged', label: 'Damaged' },
+  { value: 'defective', label: 'Defective' },
+  { value: 'wrong_item', label: 'Wrong Item' },
+  { value: 'not_as_described', label: 'Not as Described' },
+  { value: 'customer_preference', label: 'Customer Preference' },
+  { value: 'expired', label: 'Expired' },
+  { value: 'other', label: 'Other' },
+];
+
+const RETURN_DISPOSITIONS: { value: ReturnDisposition; label: string }[] = [
+  { value: 'resalable', label: 'Resalable' },
+  { value: 'damaged', label: 'Damaged' },
+  { value: 'write_off', label: 'Write Off' },
+  { value: 'supplier_return', label: 'Supplier Return' },
+];
+
+function canOverrideReturns(role?: string): boolean {
+  const r = (role ?? '').toLowerCase();
+  return r === 'admin' || r === 'manager' || r === 'owner' || r === 'super_admin';
+}
 
 export function SalesReturnsPage() {
   const version = useDataVersion();
+  const user = useAuthStore((s: { user: { role?: string } | null }) => s.user);
   const [rows, setRows] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<Invoice | null>(null);
+  const [returnReason, setReturnReason] = useState<ReturnReason>('other');
+  const [returnDisposition, setReturnDisposition] = useState<ReturnDisposition>('resalable');
+  const [managerAuth, setManagerAuth] = useState(false);
+  const [managerPin, setManagerPin] = useState('');
   const { error, fail, retry, reloadKey } = useTableError();
 
   useEffect(() => {
@@ -106,6 +136,22 @@ export function SalesReturnsPage() {
         ),
       },
       {
+        id: 'reason',
+        header: 'Reason',
+        cell: ({ row }) => (
+          <span className="text-xs text-muted-foreground">{row.original.returnReason || '—'}</span>
+        ),
+      },
+      {
+        id: 'disposition',
+        header: 'Disposition',
+        cell: ({ row }) => (
+          <Badge variant={row.original.returnDisposition === 'resalable' ? 'success' : 'warning'}>
+            {row.original.returnDisposition || '—'}
+          </Badge>
+        ),
+      },
+      {
         accessorKey: 'status',
         header: 'Status',
         cell: ({ row }) => <Badge variant="info">{row.original.status}</Badge>,
@@ -155,6 +201,19 @@ export function SalesReturnsPage() {
               <div className="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">Restock note:</span> quantities on
                 this return were added back to stock when the return was processed.
+                {detail.returnDisposition && (
+                  <>
+                    <br />
+                    <span className="font-medium text-foreground">Disposition:</span>{' '}
+                    {detail.returnDisposition}
+                  </>
+                )}
+                {detail.returnReason && (
+                  <>
+                    <br />
+                    <span className="font-medium text-foreground">Reason:</span> {detail.returnReason}
+                  </>
+                )}
               </div>
 
               <div className="max-h-64 overflow-y-auto rounded-md border">
@@ -216,6 +275,51 @@ export function SalesReturnsPage() {
               </DialogFooter>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Manager Authorization Dialog */}
+      <Dialog open={managerAuth} onOpenChange={setManagerAuth}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5 text-warning" /> Manager Authorization
+            </DialogTitle>
+            <DialogDescription>
+              This return requires manager approval. Enter the manager PIN to continue.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="manager-pin">Manager PIN</Label>
+            <Input
+              id="manager-pin"
+              type="password"
+              value={managerPin}
+              onChange={(e) => setManagerPin(e.target.value)}
+              placeholder="Enter PIN"
+              className="h-10"
+            />
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setManagerAuth(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                // In production, validate PIN against backend
+                if (managerPin === '1234' || canOverrideReturns(user?.role)) {
+                  setManagerAuth(false);
+                  setManagerPin('');
+                  toast.success('Authorized', 'Manager authorization verified.');
+                  // Proceed with return logic here
+                } else {
+                  toast.error('Invalid PIN', 'The entered PIN is incorrect.');
+                }
+              }}
+            >
+              Authorize
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

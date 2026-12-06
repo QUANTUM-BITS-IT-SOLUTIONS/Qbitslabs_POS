@@ -9,6 +9,7 @@ import type {
   InvoiceService,
   ProductService,
   PurchaseService,
+  RefundService,
   ReportService,
   SupplierService,
 } from './interfaces';
@@ -21,6 +22,7 @@ import { httpInventoryService } from './http/inventoryService';
 import { httpInvoiceService } from './http/invoiceService';
 import { httpProductService } from './http/productService';
 import { httpPurchaseService } from './http/purchaseService';
+import { httpRefundService } from './http/refundService';
 import { httpReportService } from './http/reportService';
 
 // Single entry point — every domain is backed by the live Qbitslabs API
@@ -31,6 +33,7 @@ export const services = {
   categories: httpCategoryService as CategoryService,
   brands: httpBrandService as BrandService,
   invoices: httpInvoiceService as InvoiceService,
+  refunds: httpRefundService as RefundService,
   inventory: httpInventoryService as InventoryService,
   customers: httpCustomerService as CustomerService,
   suppliers: httpSupplierService as SupplierService,

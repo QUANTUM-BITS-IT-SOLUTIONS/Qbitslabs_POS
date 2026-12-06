@@ -12,6 +12,7 @@ import type {
   Product,
   PurchaseOrder,
   ReorderAlert,
+  Refund,
   Role,
   StockCount,
   StockMovement,
@@ -86,6 +87,10 @@ export interface InvoiceService {
     from?: string;
     to?: string;
     status?: string;
+    paymentMethod?: string;
+    cashierId?: string;
+    terminalId?: string;
+    customerId?: string;
     page?: number;
     pageSize?: number;
   }): Promise<PagedResult<Invoice>>;
@@ -106,7 +111,25 @@ export interface InvoiceService {
     originalInvoiceId: string,
     lines: { lineId: string; quantity: number }[],
     reason?: string,
+    disposition?: string,
   ): Promise<Invoice>;
+}
+
+export interface RefundService {
+  list(q?: {
+    search?: string;
+    status?: string;
+    method?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<PagedResult<Refund>>;
+  getById(id: string): Promise<Refund | undefined>;
+  processRefund(
+    refundId: string,
+    method: string,
+    reference?: string,
+  ): Promise<Refund>;
+  cancelRefund(refundId: string): Promise<void>;
 }
 
 export interface InventoryService {

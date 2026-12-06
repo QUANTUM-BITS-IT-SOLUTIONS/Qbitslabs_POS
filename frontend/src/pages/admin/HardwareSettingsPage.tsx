@@ -1,220 +1,253 @@
-import { useState } from 'react';
-import { Cable, Info, Printer, Save, ScanBarcode, Scale, MonitorSmartphone } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useHardwareBridge } from '@/hooks/useHardwareBridge';
 import { PageHeader } from '@/components/common/PageHeader';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/stores/uiStore';
-
-interface Section {
-  key: string;
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  enabled: boolean;
-  fields: {
-    key: string;
-    label: string;
-    kind: 'select' | 'input';
-    options?: string[];
-    placeholder?: string;
-  }[];
-  values: Record<string, string>;
-}
-
-const INITIAL: Section[] = [
-  {
-    key: 'printer',
-    title: 'Receipt Printer',
-    description: 'Thermal receipt printer used for customer bills.',
-    icon: Printer,
-    enabled: true,
-    fields: [
-      {
-        key: 'model',
-        label: 'Model',
-        kind: 'select',
-        options: ['EPSON TM-T82', 'Bixolon SRP-350', 'Generic 80mm'],
-      },
-      { key: 'paper', label: 'Paper width', kind: 'select', options: ['58mm', '80mm'] },
-      {
-        key: 'autocut',
-        label: 'Auto-cut after print',
-        kind: 'select',
-        options: ['Enabled', 'Disabled'],
-      },
-    ],
-    values: { model: 'EPSON TM-T82', paper: '80mm', autocut: 'Enabled' },
-  },
-  {
-    key: 'scanner',
-    title: 'Barcode Scanner',
-    description: 'USB/Bluetooth barcode scanner for product lookup.',
-    icon: ScanBarcode,
-    enabled: true,
-    fields: [
-      { key: 'prefix', label: 'Prefix char', kind: 'input', placeholder: 'e.g. STX' },
-      { key: 'suffix', label: 'Suffix char', kind: 'input', placeholder: 'e.g. Enter / CR' },
-    ],
-    values: { prefix: '', suffix: 'Enter' },
-  },
-  {
-    key: 'scale',
-    title: 'Weighing Scale',
-    description: 'Serial scale for loose-item weight capture at billing.',
-    icon: Scale,
-    enabled: false,
-    fields: [
-      { key: 'port', label: 'COM port', kind: 'select', options: ['COM1', 'COM2', 'COM3', 'COM4'] },
-      {
-        key: 'baud',
-        label: 'Baud rate',
-        kind: 'select',
-        options: ['9600', '19200', '38400', '115200'],
-      },
-    ],
-    values: { port: 'COM1', baud: '9600' },
-  },
-  {
-    key: 'drawer',
-    title: 'Cash Drawer',
-    description: 'Cash drawer kicked open on cash payments.',
-    icon: Cable,
-    enabled: true,
-    fields: [
-      {
-        key: 'trigger',
-        label: 'Open on',
-        kind: 'select',
-        options: ['Cash payment', 'Cash + card'],
-      },
-    ],
-    values: { trigger: 'Cash payment' },
-  },
-  {
-    key: 'display',
-    title: 'Customer Display',
-    description: 'Pole/customer-facing display showing the running bill.',
-    icon: MonitorSmartphone,
-    enabled: false,
-    fields: [{ key: 'lines', label: 'Lines visible', kind: 'select', options: ['2', '4', '8'] }],
-    values: { lines: '4' },
-  },
-];
+import { formatDateTime } from '@/lib/utils';
+import { 
+  Wifi, 
+  WifiOff, 
+  Printer, 
+  Scan, 
+  Scale, 
+  DollarSign,
+  RefreshCw,
+  CheckCircle,
+  XCircle,
+  AlertCircle
+} from 'lucide-react';
 
 export function HardwareSettingsPage() {
-  const [sections, setSections] = useState<Section[]>(INITIAL);
+  const [bridgeUrl, setBridgeUrl] = useState('ws://127.0.0.1:8080');
+  const [pairingCode, setPairingCode] = useState('');
+  
+  const { 
+    isConnected, 
+    isPaired, 
+    status, 
+    error, 
+    loading, 
+    connect, 
+    disconnect, 
+    refreshStatus,
+    client 
+  } = useHardwareBridge({ bridgeUrl, pairingCode });
 
-  const update = (key: string, patch: Partial<Section>) =>
-    setSections((list) => list.map((s) => (s.key === key ? { ...s, ...patch } : s)));
-
-  const setField = (key: string, field: string, value: string) =>
-    setSections((list) =>
-      list.map((s) => (s.key === key ? { ...s, values: { ...s.values, [field]: value } } : s)),
-    );
-
-  const saveSection = (s: Section) => {
-    toast.success(
-      'Setting saved locally',
-      `${s.title} configuration is stored locally only — no hardware was contacted.`,
-    );
+  const handleConnect = async () => {
+    if (!pairingCode.trim()) {
+      toast.error('Please enter a pairing code');
+      return;
+    }
+    await connect();
   };
+
+  const handleTestDevice = async (deviceType: string) => {
+    try {
+      let result;
+      switch (deviceType) {
+        case 'scanner':
+          result = await client.testScanner();
+          break;
+        case 'printer':
+          result = await client.testPrinter();
+          break;
+        case 'cashDrawer':
+          result = await client.testCashDrawer();
+          break;
+        case 'scale':
+          result = await client.testScale();
+          break;
+        default:
+          throw new Error('Unknown device type');
+      }
+      
+      if (result.success) {
+        toast.success(`${deviceType} test successful`);
+      } else {
+        toast.error(`${deviceType} test failed: ${result.error}`);
+      }
+    } catch (error) {
+      toast.error(`Failed to test ${deviceType}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  };
+
+  const getDeviceIcon = (deviceType: string) => {
+    switch (deviceType) {
+      case 'scanner': return <Scan className="h-4 w-4" />;
+      case 'printer': return <Printer className="h-4 w-4" />;
+      case 'cashDrawer': return <DollarSign className="h-4 w-4" />;
+      case 'scale': return <Scale className="h-4 w-4" />;
+      default: return <AlertCircle className="h-4 w-4" />;
+    }
+  };
+
+  const getDeviceStatusBadge = (deviceStatus: any) => {
+    if (!deviceStatus) return <Badge variant="secondary">Unknown</Badge>;
+    
+    switch (deviceStatus.status) {
+      case 'connected':
+        return <Badge variant="success">Connected</Badge>;
+      case 'disconnected':
+        return <Badge variant="destructive">Disconnected</Badge>;
+      case 'error':
+        return <Badge variant="destructive">Error</Badge>;
+      default:
+        return <Badge variant="secondary">Unknown</Badge>;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="page-container">
+        <Skeleton className="mb-4 h-8 w-56" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="page-container">
       <PageHeader
         title="Hardware Settings"
-        description="Configure receipt printer, scanner, scale, cash drawer and customer display."
-        actions={<Badge variant="warning">Not connected — local configuration</Badge>}
+        description="Configure and manage hardware devices connected to the POS system."
       />
 
-      <div className="mb-4 flex items-start gap-2 rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>
-          No hardware is connected yet. These settings are a local configuration preview —
-          they do not communicate with any physical device and are not persisted.
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {sections.map((s) => (
-          <Card key={s.key}>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center justify-between text-base">
-                <span className="flex items-center gap-2">
-                  <s.icon className="h-4 w-4 text-primary" />
-                  {s.title}
-                </span>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {s.enabled ? 'Enabled' : 'Disabled'}
-                  </span>
-                  <Switch
-                    checked={s.enabled}
-                    onCheckedChange={(v) => update(s.key, { enabled: v })}
-                    aria-label={`Enable ${s.title}`}
-                  />
-                </div>
-              </CardTitle>
-              <CardDescription>{s.description}</CardDescription>
-            </CardHeader>
-            <CardContent className={s.enabled ? 'grid gap-3' : 'grid gap-3 opacity-60'}>
-              {s.fields.map((f) => (
-                <div key={f.key}>
-                  <Label className="mb-1 text-xs">{f.label}</Label>
-                  {f.kind === 'select' ? (
-                    <Select
-                      value={s.values[f.key] ?? ''}
-                      onValueChange={(v) => setField(s.key, f.key, v)}
-                      disabled={!s.enabled}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(f.options ?? []).map((o) => (
-                          <SelectItem key={o} value={o}>
-                            {o}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : (
-                    <Input
-                      value={s.values[f.key] ?? ''}
-                      placeholder={f.placeholder}
-                      onChange={(e) => setField(s.key, f.key, e.target.value)}
-                      disabled={!s.enabled}
-                    />
-                  )}
-                </div>
-              ))}
-              <div className="pt-1">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => saveSection(s)}
-                  disabled={!s.enabled}
-                >
-                  <Save className="mr-1.5 h-3.5 w-3.5" />
-                  Save
+      {/* Connection Status */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            {isConnected ? <Wifi className="h-5 w-5 text-success" /> : <WifiOff className="h-5 w-5 text-destructive" />}
+            Hardware Bridge Connection
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">Connection Status</p>
+                <p className="text-sm text-muted-foreground">
+                  {isConnected ? 'Connected to hardware bridge' : 'Not connected'}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                {isConnected ? (
+                  <Button variant="outline" onClick={disconnect}>
+                    Disconnect
+                  </Button>
+                ) : (
+                  <Button onClick={handleConnect} loading={loading}>
+                    Connect
+                  </Button>
+                )}
+                <Button variant="outline" onClick={refreshStatus} disabled={!isPaired}>
+                  <RefreshCw className="h-4 w-4" />
                 </Button>
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            </div>
+
+            {isPaired && status && (
+              <div className="rounded-lg border bg-muted/50 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium">Bridge Status</span>
+                  <span className="text-xs text-muted-foreground">
+                    {formatDateTime(status.bridge.timestamp)}
+                  </span>
+                </div>
+                <div className="grid gap-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Version</span>
+                    <span>{status.bridge.version}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Uptime</span>
+                    <span>{Math.floor(status.bridge.uptime / 60)} minutes</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {error && (
+              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-3">
+                <p className="text-sm text-destructive">{error}</p>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Connection Settings */}
+      {!isConnected && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Connection Settings</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="bridge-url">Bridge URL</Label>
+                <Input
+                  id="bridge-url"
+                  value={bridgeUrl}
+                  onChange={(e) => setBridgeUrl(e.target.value)}
+                  placeholder="ws://127.0.0.1:8080"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pairing-code">Pairing Code</Label>
+                <Input
+                  id="pairing-code"
+                  type="password"
+                  value={pairingCode}
+                  onChange={(e) => setPairingCode(e.target.value)}
+                  placeholder="Enter pairing code"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Device Status */}
+      {isPaired && status && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Connected Devices</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {Object.entries(status.devices).map(([deviceType, deviceStatus]) => (
+                <div key={deviceType} className="flex items-center justify-between rounded-lg border p-4">
+                  <div className="flex items-center gap-3">
+                    {getDeviceIcon(deviceType)}
+                    <div>
+                      <p className="font-medium capitalize">{deviceType.replace(/([A-Z])/g, ' $1')}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {deviceStatus.status === 'connected' ? 'Ready' : 'Not available'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {getDeviceStatusBadge(deviceStatus)}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleTestDevice(deviceType)}
+                      disabled={deviceStatus.status !== 'connected'}
+                    >
+                      Test
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

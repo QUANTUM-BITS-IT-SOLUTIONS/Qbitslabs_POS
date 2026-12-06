@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
-import type { Invoice, InvoiceLine } from '@/shared';
+import type { Invoice, InvoiceLine, ReturnDisposition } from '@/shared';
 import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -17,6 +17,13 @@ import {
 import { formatCurrency, formatDateTime, formatQty } from '@/lib/utils';
 
 const PAGE_SIZE = 15;
+
+const RETURN_DISPOSITIONS: { value: ReturnDisposition; label: string }[] = [
+  { value: 'resalable', label: 'Resalable' },
+  { value: 'damaged', label: 'Damaged' },
+  { value: 'write_off', label: 'Write Off' },
+  { value: 'supplier_return', label: 'Return to Supplier' },
+];
 
 export function PurchaseReturnsPage() {
   const version = useDataVersion();
@@ -98,6 +105,15 @@ export function PurchaseReturnsPage() {
         ),
       },
       {
+        accessorKey: 'returnDisposition',
+        header: 'Disposition',
+        cell: ({ row }) => {
+          const disp = row.original.returnDisposition;
+          const label = RETURN_DISPOSITIONS.find((d) => d.value === disp)?.label || disp;
+          return <Badge variant="outline">{label}</Badge>;
+        },
+      },
+      {
         accessorKey: 'grandTotal',
         header: () => <span className="block text-right">Total</span>,
         cell: ({ row }) => (
@@ -153,6 +169,9 @@ export function PurchaseReturnsPage() {
                     ? (supplierNames.get(selected.supplierId) ?? 'Unknown supplier')
                     : '—'}{' '}
                   · {formatDateTime(selected.createdAt)}
+                  {selected.originalInvoiceId && (
+                    <> · Original: {selected.originalInvoiceId}</>
+                  )}
                 </DialogDescription>
               </DialogHeader>
 
@@ -165,6 +184,7 @@ export function PurchaseReturnsPage() {
                       <th className="px-3 py-2 text-right">Rate</th>
                       <th className="px-3 py-2 text-right">GST</th>
                       <th className="px-3 py-2 text-right">Amount</th>
+                      <th className="px-3 py-2">Reason</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -181,6 +201,9 @@ export function PurchaseReturnsPage() {
                         <td className="px-3 py-2 text-right font-medium tabular-nums">
                           {formatCurrency(l.total)}
                         </td>
+                        <td className="px-3 py-2 text-xs text-muted-foreground">
+                          {l.discountReason || '—'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -188,6 +211,17 @@ export function PurchaseReturnsPage() {
               </div>
 
               <div className="space-y-1 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Return Reason</span>
+                  <span className="font-medium">{selected.returnReason || '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Disposition</span>
+                  <span>{
+                    RETURN_DISPOSITIONS.find((d) => d.value === selected.returnDisposition)
+                      ?.label || selected.returnDisposition || '—'
+                  }</span>
+                </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="tabular-nums">{formatCurrency(selected.subtotal)}</span>

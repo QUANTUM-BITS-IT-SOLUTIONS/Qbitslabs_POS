@@ -1,0 +1,52 @@
+{
+  "port": 8080,
+  "host": "127.0.0.1",
+  "allowedOrigins": [
+    "https://your-pos-domain.com",
+    "http://localhost:3000",
+    "http://localhost:5173"
+  ],
+  "pairingCode": "change-this-to-a-secure-code",
+  "devices": {
+    "scanner": {
+      "enabled": true,
+      "type": "usb"
+    },
+    "printer": {
+      "enabled": true,
+      "type": "escpos",
+      "width": 80,
+      "paperWidth": "80mm"
+    },
+    "cashDrawer": {
+      "enabled": true,
+      "type": "usb"
+    },
+    "scale": {
+      "enabled": true,
+      "type": "serial",
+      "port": "COM3",
+      "baudRate": 9600,
+      "dataBits": 8,
+      "stopBits": 1,
+      "parity": "none"
+    }
+  },
+  "logging": {
+    "level": "info",
+    "file": "logs/bridge.log",
+    "errorFile": "logs/errors.log",
+    "maxSize": "10m",
+    "maxFiles": 5
+  },
+  "security": {
+    "rateLimit": {
+      "windowMs": 60000,
+      "max": 100
+    },
+    "cors": {
+      "credentials": true,
+      "optionsSuccessStatus": 200
+    }
+  }
+}

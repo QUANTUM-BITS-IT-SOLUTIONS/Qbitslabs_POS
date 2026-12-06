@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, QrCode } from 'lucide-react';
+import { ArrowLeft, QrCode, Printer, Receipt } from 'lucide-react';
 import type { Customer, Invoice } from '@/shared';
 import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
+import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
+import { printReceipt } from '@/lib/receipt';
 
 type BadgeVariant = NonNullable<BadgeProps['variant']>;
 
@@ -41,6 +43,8 @@ export function CustomerDetailPage() {
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [loading, setLoading] = useState(true);
   const [sales, setSales] = useState<Invoice[]>([]);
+  const [store, setStore] = useState<any>();
+  const [terminals, setTerminals] = useState<any[]>([]);
 
   useEffect(() => {
     if (!id) return;
@@ -49,11 +53,15 @@ export function CustomerDetailPage() {
     Promise.all([
       services.customers.getById(id),
       services.invoices.listSales({ page: 1, pageSize: 100 }),
+      services.admin.stores(),
+      services.admin.terminals(),
     ])
-      .then(([c, inv]) => {
+      .then(([c, inv, s, t]) => {
         if (!live) return;
         setCustomer(c ?? null);
         setSales(inv.items.filter((i) => i.customerId === id && i.status !== 'held'));
+        setStore(s[0]);
+        setTerminals(t);
         setLoading(false);
       })
       .catch(() => {
@@ -63,6 +71,12 @@ export function CustomerDetailPage() {
       live = false;
     };
   }, [id, version]);
+
+  const totalSpending = sales.reduce((sum, s) => sum + s.grandTotal, 0);
+  const totalOrders = sales.length;
+  const avgOrderValue = totalOrders > 0 ? totalSpending / totalOrders : 0;
+  const totalReturns = sales.filter((s) => s.type === 'sale_return').length;
+  const totalItems = sales.reduce((sum, s) => sum + s.lines.reduce((ls, l) => ls + l.quantity, 0), 0);
 
   if (loading) {
     return (
@@ -130,8 +144,10 @@ export function CustomerDetailPage() {
             <p className="mt-1 text-xs text-muted-foreground">positive = customer owes store</p>
           </div>
           <div className="space-y-3">
-            <Field label="Total purchases" value={formatCurrency(customer.totalPurchases)} />
-            <Field label="Last purchase" value={formatDateTime(customer.lastPurchaseAt)} />
+            <Field label="Total orders" value={String(totalOrders)} />
+            <Field label="Avg order value" value={formatCurrency(avgOrderValue)} />
+            <Field label="Total items" value={String(totalItems)} />
+            <Field label="Returns" value={String(totalReturns)} />
           </div>
         </CardContent>
       </Card>
@@ -155,6 +171,7 @@ export function CustomerDetailPage() {
                     <th className="py-2 pr-3 text-right">Items</th>
                     <th className="py-2 pr-3 text-right">Total</th>
                     <th className="py-2 text-right">Status</th>
+                    <th className="py-2 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -168,6 +185,21 @@ export function CustomerDetailPage() {
                       </td>
                       <td className="py-2 text-right">
                         <InvStatusBadge status={inv.status} />
+                      </td>
+                      <td className="py-2 text-right">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            onClick={() => {
+                              printReceipt(inv, store, inv.terminalName, 80);
+                              toast.info('Receipt', 'Receipt sent to printer preview.');
+                            }}
+                          >
+                            <Receipt className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}

@@ -77,6 +77,8 @@ export interface Product {
   batches?: ProductBatch[];
 }
 
+export type CustomerGroup = 'regular' | 'vip' | 'wholesale' | 'corporate';
+
 export interface Customer {
   id: ID;
   name: string;
@@ -85,22 +87,33 @@ export interface Customer {
   customerCode: string; // human friendly e.g. C-1001
   qrIdentifier?: string; // placeholder identifier
   totalPurchases: Money;
+  totalOrders: number;
+  averageOrderValue: Money;
   outstandingBalance: Money; // positive = customer owes store (khata debit)
+  creditLimit: Money;
   lastPurchaseAt?: string;
+  registeredAt: string;
   status: 'active' | 'inactive';
   notes?: string;
   address?: string;
   gstin?: string;
+  group?: CustomerGroup;
+  loyaltyPoints?: number;
+  loyaltyTier?: string;
 }
 
 export interface Supplier {
   id: ID;
   name: string;
+  contactPerson?: string;
   phone: string;
   email?: string;
   supplierCode: string;
   totalPurchases: Money;
+  totalOrders: number;
   outstandingBalance: Money; // positive = store owes supplier
+  creditLimit: Money;
+  paymentTerms?: string; // e.g. "Net 30", "COD"
   lastPurchaseAt?: string;
   status: 'active' | 'inactive';
   notes?: string;
@@ -110,6 +123,33 @@ export interface Supplier {
 
 export type InvoiceStatus = 'completed' | 'held' | 'returned' | 'cancelled';
 export type InvoiceType = 'sale' | 'sale_return' | 'purchase' | 'purchase_return';
+
+export type ReturnReason =
+  | 'damaged'
+  | 'defective'
+  | 'wrong_item'
+  | 'not_as_described'
+  | 'customer_preference'
+  | 'expired'
+  | 'other';
+
+export type ReturnDisposition = 'resalable' | 'damaged' | 'write_off' | 'supplier_return';
+
+export type RefundStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled';
+
+export interface Refund {
+  id: ID;
+  refundNumber: string;
+  invoiceId: ID;
+  invoiceNumber: string;
+  amount: Money;
+  method: PaymentMethod;
+  status: RefundStatus;
+  reference?: string;
+  processedBy?: string;
+  processedAt?: string;
+  createdAt: string;
+}
 
 export interface InvoiceLine {
   id: ID;
@@ -125,6 +165,9 @@ export interface InvoiceLine {
   weight?: number; // kg for weight-based lines
   discountReason?: string;
   priceOverride?: boolean;
+  // Return-related fields
+  returnableQty?: number; // quantity available for return
+  returnedQty?: number; // quantity already returned
 }
 
 export interface PaymentSplit {
@@ -148,9 +191,18 @@ export interface Invoice {
   payments: PaymentSplit[];
   discountReason?: string;
   cashierName?: string;
+  cashierId?: string;
   terminalId?: string;
+  terminalName?: string;
+  storeId?: ID;
+  storeName?: string;
   createdAt: string; // ISO
   heldAt?: string;
+  completedAt?: string;
+  // Return-related
+  originalInvoiceId?: ID; // For sale_return invoices
+  returnReason?: string;
+  returnDisposition?: ReturnDisposition;
 }
 
 export type StockMovementType =
@@ -235,18 +287,25 @@ export interface ReorderAlert {
   status: 'out_of_stock' | 'low_stock' | 'ok';
 }
 
+export type PurchaseOrderStatus = 'draft' | 'pending' | 'approved' | 'partial' | 'received' | 'cancelled';
+
 export interface PurchaseOrder {
   id: ID;
   poNumber: string;
   supplierId: ID;
   supplierName: string;
-  status: 'draft' | 'sent' | 'partial' | 'received' | 'cancelled';
+  status: PurchaseOrderStatus;
   expectedAt?: string;
+  supplierRef?: string;
   lines: InvoiceLine[];
   subtotal: Money;
   taxTotal: Money;
+  discountTotal: Money;
   grandTotal: Money;
+  notes?: string;
   createdAt: string;
+  approvedAt?: string;
+  receivedAt?: string;
 }
 
 export interface Expense {
@@ -279,20 +338,167 @@ export interface DayClosing {
   difference: Money;
   totalSales: Money;
   totalExpenses: Money;
-  status: 'open' | 'closed';
+  status: 'open' | 'closed' | 'approved';
   closedBy?: string;
   closedAt?: string;
+  approvedBy?: string;
+  approvedAt?: string;
 }
 
 export interface KhataEntry {
   id: ID;
   customerId: ID;
-  type: 'credit' | 'payment'; // credit = customer owes more; payment = reduces balance
+  type: 'credit' | 'payment' | 'advance'; // credit = customer owes more; payment = reduces balance; advance = customer prepaid
   amount: Money;
   description: string;
   referenceId?: string;
+  referenceType?: 'sale' | 'payment' | 'adjustment';
+  dueDate?: string;
   createdAt: string;
   createdBy: string;
+}
+
+export interface SupplierLedgerEntry {
+  id: ID;
+  supplierId: ID;
+  type: 'debit' | 'payment' | 'credit_note'; // debit = store owes supplier; payment = reduces balance; credit_note = supplier credit
+  amount: Money;
+  description: string;
+  referenceId?: string;
+  referenceType?: 'purchase' | 'payment' | 'return' | 'adjustment';
+  dueDate?: string;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface LoyaltyTransaction {
+  id: ID;
+  customerId: ID;
+  type: 'earned' | 'redeemed' | 'expired' | 'adjusted';
+  points: number; // positive for earned, negative for redeemed
+  reason: string;
+  referenceId?: string;
+  referenceType?: 'sale' | 'redemption' | 'manual_adjust';
+  balanceAfter: number;
+  expiryDate?: string;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface GoodsReceipt {
+  id: ID;
+  receiptNumber: string;
+  purchaseOrderId: ID;
+  poNumber: string;
+  supplierId: ID;
+  supplierName: string;
+  status: 'partial' | 'complete';
+  receivedAt: string;
+  receivedBy: string;
+  notes?: string;
+  lines: {
+    productId: ID;
+    productName: string;
+    orderedQty: number;
+    receivedQty: number;
+    rejectedQty: number;
+    damagedQty: number;
+    batchNumber?: string;
+    expiryDate?: string;
+    purchaseRate: Money;
+  }[];
+  totalReceived: number;
+  totalRejected: number;
+  totalDamaged: number;
+}
+
+// Cash Management Types
+export type CashTransactionType = 'opening' | 'cash_sale' | 'collection' | 'refund' | 'expense' | 'deposit' | 'withdrawal' | 'closing';
+
+export interface CashTransaction {
+  id: ID;
+  type: CashTransactionType;
+  amount: Money;
+  description: string;
+  referenceId?: string;
+  referenceType?: string;
+  createdAt: string;
+  createdBy: string;
+  terminalId?: ID;
+  shiftId?: ID;
+}
+
+export interface CashSummary {
+  openingCash: Money;
+  cashSales: Money;
+  cashCollections: Money;
+  cashRefunds: Money;
+  cashExpenses: Money;
+  deposits: Money;
+  withdrawals: Money;
+  expectedClosing: Money;
+  actualClosing?: Money;
+  variance?: Money;
+}
+
+// Cashier Shift Types
+export type ShiftStatus = 'open' | 'closed' | 'approved';
+
+export interface CashierShift {
+  id: ID;
+  shiftNumber: string;
+  cashierId: ID;
+  cashierName: string;
+  terminalId: ID;
+  terminalName: string;
+  status: ShiftStatus;
+  openingCash: Money;
+  closingCash?: Money;
+  expectedCash?: Money;
+  variance?: Money;
+  openedAt: string;
+  closedAt?: string;
+  approvedAt?: string;
+  approvedBy?: string;
+  notes?: string;
+  transactions: CashTransaction[];
+}
+
+// Expense Types
+export type ExpenseCategory = 'rent' | 'utilities' | 'salary' | 'maintenance' | 'supplies' | 'marketing' | 'other';
+export type ExpenseStatus = 'pending' | 'approved' | 'rejected';
+
+export interface Expense {
+  id: ID;
+  expenseNumber: string;
+  category: ExpenseCategory;
+  name: string;
+  amount: Money;
+  date: string;
+  paymentMethod: PaymentMethod;
+  reference?: string;
+  notes?: string;
+  attachments?: string[];
+  userId: ID;
+  userName: string;
+  status: ExpenseStatus;
+  approvedBy?: string;
+  approvedAt?: string;
+  createdAt: string;
+}
+
+// Profit and Loss Types
+export interface ProfitLoss {
+  period: string;
+  grossRevenue: Money;
+  discounts: Money;
+  returns: Money;
+  netSales: Money;
+  costOfGoodsSold: Money;
+  grossProfit: Money;
+  operatingExpenses: Money;
+  netProfit: Money;
+  calculationRules: string[];
 }
 
 export interface User {
@@ -389,4 +595,73 @@ export interface TopProduct {
   name: string;
   quantity: number;
   revenue: Money;
+}
+
+// Multi-Tenancy Types
+export interface Tenant {
+  id: ID;
+  name: string;
+  slug: string;
+  status: 'active' | 'suspended' | 'trial';
+  subscriptionPlan: string;
+  trialEndsAt?: string;
+  billingStatus: 'active' | 'past_due' | 'cancelled';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TenantMembership {
+  id: ID;
+  tenantId: ID;
+  userId: ID;
+  role: string;
+  permissions: string[];
+  storeIds?: ID[];
+  terminalIds?: ID[];
+  createdAt: string;
+}
+
+export interface SubscriptionPlan {
+  id: ID;
+  name: string;
+  price: Money;
+  billingCycle: 'monthly' | 'yearly';
+  features: string[];
+  limits: {
+    stores: number;
+    terminals: number;
+    users: number;
+    products: number;
+  };
+  isActive: boolean;
+}
+
+export interface Subscription {
+  id: ID;
+  tenantId: ID;
+  planId: ID;
+  status: 'active' | 'trial' | 'past_due' | 'cancelled';
+  trialEndsAt?: string;
+  currentPeriodStart: string;
+  currentPeriodEnd: string;
+  cancelledAt?: string;
+  createdAt: string;
+}
+
+export interface PlatformAdmin {
+  id: ID;
+  email: string;
+  name: string;
+  role: 'super_admin' | 'support' | 'billing';
+  permissions: string[];
+  lastLoginAt?: string;
+  createdAt: string;
+}
+
+export interface TenantIsolation {
+  tenantId: ID;
+  storeId?: ID;
+  terminalId?: ID;
+  userId: ID;
+  permissions: string[];
 }

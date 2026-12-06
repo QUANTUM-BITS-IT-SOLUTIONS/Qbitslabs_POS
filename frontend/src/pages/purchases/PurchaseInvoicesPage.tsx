@@ -145,6 +145,15 @@ export function PurchaseInvoicesPage() {
         ),
       },
       {
+        accessorKey: 'discountTotal',
+        header: () => <span className="block text-right">Discount</span>,
+        cell: ({ row }) => (
+          <span className="block text-right tabular-nums text-success">
+            -{formatCurrency(row.original.discountTotal)}
+          </span>
+        ),
+      },
+      {
         accessorKey: 'grandTotal',
         header: () => <span className="block text-right">Total</span>,
         cell: ({ row }) => (
@@ -154,15 +163,15 @@ export function PurchaseInvoicesPage() {
         ),
       },
       {
-        id: 'terms',
-        header: 'Terms',
+        id: 'paymentStatus',
+        header: 'Payment Status',
         cell: ({ row }) => {
-          const isCredit = row.original.payments.some((p) => p.method === 'credit');
-          return isCredit ? (
-            <Badge variant="info">Credit</Badge>
-          ) : (
-            <Badge variant="secondary">{paymentTerms(row.original)}</Badge>
-          );
+ const isPaid = row.original.payments.length > 0 && row.original.payments.some((p) => p.method !== 'credit');
+ return isPaid ? (
+ <Badge variant="success">Paid</Badge>
+ ) : (
+ <Badge variant="warning">Pending</Badge>
+ );
         },
       },
       {
@@ -212,7 +221,7 @@ export function PurchaseInvoicesPage() {
                   {selected.supplierId
                     ? (supplierNames.get(selected.supplierId) ?? 'Unknown supplier')
                     : '—'}{' '}
-                  · {formatDateTime(selected.createdAt)} · Terms: {paymentTerms(selected)}
+                  · {formatDateTime(selected.createdAt)}
                 </DialogDescription>
               </DialogHeader>
 
@@ -224,6 +233,7 @@ export function PurchaseInvoicesPage() {
                       <th className="px-3 py-2 text-right">Qty</th>
                       <th className="px-3 py-2 text-right">Rate</th>
                       <th className="px-3 py-2 text-right">GST</th>
+                      <th className="px-3 py-2 text-right">Discount</th>
                       <th className="px-3 py-2 text-right">Amount</th>
                     </tr>
                   </thead>
@@ -238,6 +248,9 @@ export function PurchaseInvoicesPage() {
                           {formatCurrency(l.unitPrice)}
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">{l.gstRate}%</td>
+                        <td className="px-3 py-2 text-right tabular-nums text-success">
+                          -{formatCurrency(l.discount)}
+                        </td>
                         <td className="px-3 py-2 text-right font-medium tabular-nums">
                           {formatCurrency(l.total)}
                         </td>

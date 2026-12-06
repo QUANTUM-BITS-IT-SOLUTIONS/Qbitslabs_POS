@@ -267,9 +267,11 @@ function KhataEntryDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
-  const [type, setType] = useState<'credit' | 'payment'>('credit');
+  const [type, setType] = useState<'credit' | 'payment' | 'advance'>('credit');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [reference, setReference] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -277,6 +279,8 @@ function KhataEntryDialog({
       setType('credit');
       setAmount('');
       setDescription('');
+      setDueDate('');
+      setReference('');
     }
   }, [open]);
 
@@ -291,9 +295,11 @@ function KhataEntryDialog({
       await services.customers.addKhataEntry(customerId, {
         type,
         amount: amt,
-        description: description.trim() || (type === 'credit' ? 'Credit sale' : 'Payment received'),
+        description: description.trim() || (type === 'credit' ? 'Credit sale' : type === 'advance' ? 'Advance payment' : 'Payment received'),
+        dueDate: dueDate || undefined,
+        referenceId: reference.trim() || undefined,
       });
-      toast.success(type === 'credit' ? 'Credit recorded' : 'Payment recorded', customerName);
+      toast.success(type === 'credit' ? 'Credit recorded' : type === 'advance' ? 'Advance recorded' : 'Payment recorded', customerName);
       onOpenChange(false);
     } catch {
       toast.error('Failed to save khata entry');
@@ -330,6 +336,14 @@ function KhataEntryDialog({
               >
                 Payment
               </Button>
+              <Button
+                type="button"
+                variant={type === 'advance' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setType('advance')}
+              >
+                Advance
+              </Button>
             </div>
           </div>
           <div className="space-y-1.5">
@@ -353,6 +367,26 @@ function KhataEntryDialog({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Udhaar purchase, cash payment…"
             />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="khata-due">Due date (optional)</Label>
+              <Input
+                id="khata-due"
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="khata-ref">Reference (optional)</Label>
+              <Input
+                id="khata-ref"
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+                placeholder="Invoice #, receipt #…"
+              />
+            </div>
           </div>
         </div>
 

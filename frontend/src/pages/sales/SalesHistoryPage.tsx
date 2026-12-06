@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
-import type { Invoice, InvoiceLine } from '@/shared';
-import { RotateCcw } from 'lucide-react';
+import type { Invoice, InvoiceLine, Store, Terminal } from '@/shared';
+import { Download, Printer, RotateCcw } from 'lucide-react';
 import { services } from '@/services';
 import { toast } from '@/stores/uiStore';
 import { useDataVersion } from '@/stores/dataStore';
@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/select';
 import { formatCurrency, formatDateTime, formatQty } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import { printReceipt, receiptCss, receiptFragment, type ReceiptWidth } from '@/lib/receipt';
 
 const PAGE_SIZE = 15;
 
@@ -64,7 +65,14 @@ export function SalesHistoryPage() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [status, setStatus] = useState('all');
+  const [paymentMethod, setPaymentMethod] = useState('all');
+  const [cashierId, setCashierId] = useState('all');
+  const [terminalId, setTerminalId] = useState('all');
+  const [customerId, setCustomerId] = useState('all');
   const [detail, setDetail] = useState<Invoice | null>(null);
+  const [store, setStore] = useState<Store>();
+  const [terminals, setTerminals] = useState<Terminal[]>([]);
+  const [receiptWidth, setReceiptWidth] = useState<ReceiptWidth>(80);
   const [returnOpen, setReturnOpen] = useState(false);
   const [returnQty, setReturnQty] = useState<Record<string, number>>({});
   const [returnReason, setReturnReason] = useState('');
@@ -88,6 +96,10 @@ export function SalesHistoryPage() {
         from: from || undefined,
         to: to || undefined,
         status: status === 'all' ? undefined : status,
+        paymentMethod: paymentMethod === 'all' ? undefined : paymentMethod,
+        cashierId: cashierId === 'all' ? undefined : cashierId,
+        terminalId: terminalId === 'all' ? undefined : terminalId,
+        customerId: customerId === 'all' ? undefined : customerId,
         page,
         pageSize,
       })
@@ -107,9 +119,25 @@ export function SalesHistoryPage() {
     return () => {
       live = false;
     };
-  }, [debouncedSearch, from, to, status, page, pageSize, reloadKey, fail, clear]);
+  }, [debouncedSearch, from, to, status, paymentMethod, cashierId, terminalId, customerId, page, pageSize, reloadKey, fail, clear]);
 
   useEffect(() => load(), [load, version]);
+
+  // Load store and terminals for receipt reprint
+  useEffect(() => {
+    let live = true;
+    services.admin
+      .stores()
+      .then((s) => live && setStore(s[0]))
+      .catch(() => undefined);
+    services.admin
+      .terminals()
+      .then((t) => live && setTerminals(t))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const columns = useMemo<ColumnDef<Invoice, unknown>[]>(
     () => [
@@ -184,6 +212,11 @@ export function SalesHistoryPage() {
         header: 'Cashier',
         cell: ({ row }) => row.original.cashierName ?? '—',
       },
+      {
+        accessorKey: 'terminalName',
+        header: 'Terminal',
+        cell: ({ row }) => row.original.terminalName ?? '—',
+      },
     ],
     [],
   );
@@ -242,6 +275,24 @@ export function SalesHistoryPage() {
           placeholder="Search invoice # or customer…"
           className="w-72"
         />
+        <Select
+          value={paymentMethod}
+          onValueChange={(v) => {
+            setPaymentMethod(v);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="h-9 w-32">
+            <SelectValue placeholder="Payment" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All payments</SelectItem>
+            <SelectItem value="cash">Cash</SelectItem>
+            <SelectItem value="card">Card</SelectItem>
+            <SelectItem value="upi">UPI</SelectItem>
+            <SelectItem value="wallet">Wallet</SelectItem>
+          </SelectContent>
+        </Select>
         <div className="flex items-center gap-2">
           <Label htmlFor="from" className="text-xs text-muted-foreground">
             From
@@ -290,6 +341,41 @@ export function SalesHistoryPage() {
             <SelectItem value="cancelled">Cancelled</SelectItem>
           </SelectContent>
         </Select>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            const csv = [
+              ['Invoice #', 'Date', 'Customer', 'Cashier', 'Terminal', 'Items', 'Subtotal', 'Discount', 'Tax', 'Total', 'Payment', 'Status'],
+              ...rows.map((r) => [
+                r.invoiceNumber,
+                formatDateTime(r.createdAt),
+                r.customerName || 'Walk-in',
+                r.cashierName || '—',
+                r.terminalName || '—',
+                r.lines.reduce((s, l) => s + l.quantity, 0),
+                r.subtotal.toFixed(2),
+                r.discountTotal.toFixed(2),
+                r.taxTotal.toFixed(2),
+                r.grandTotal.toFixed(2),
+                r.payments.map((p) => p.method).join(' + '),
+                r.status,
+              ]),
+            ]
+              .map((row) => row.map((cell) => `"${cell}"`).join(','))
+              .join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sales-export-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast.info('Export', 'Sales data exported to CSV.');
+          }}
+        >
+          <Download className="h-4 w-4" /> Export
+        </Button>
       </div>
 
       <DataTable
@@ -403,6 +489,17 @@ export function SalesHistoryPage() {
               <DialogFooter className="gap-2">
                 <Button variant="outline" onClick={() => setDetail(null)}>
                   Close
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    if (detail) {
+                      printReceipt(detail, store, detail.terminalName, receiptWidth);
+                      toast.info('Receipt', 'Receipt sent to printer preview.');
+                    }
+                  }}
+                >
+                  <Printer className="h-4 w-4" /> Reprint
                 </Button>
                 {canReturn && (
                   <Button onClick={() => openReturn(detail!)}>

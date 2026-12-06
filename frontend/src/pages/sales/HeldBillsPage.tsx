@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { Invoice } from '@/shared';
-import { Play, Trash2 } from 'lucide-react';
+import { Play, Search, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { services } from '@/services';
 import { usePosStore, type CartLine } from '@/stores/posStore';
@@ -10,6 +10,7 @@ import { toast } from '@/stores/uiStore';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DataTable } from '@/components/common/DataTable';
 import { useTableError } from '@/hooks/useTableError';
+import { SearchInput } from '@/components/common/SearchInput';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -45,7 +46,9 @@ export function HeldBillsPage() {
   const version = useDataVersion();
   const navigate = useNavigate();
   const [rows, setRows] = useState<Invoice[]>([]);
+  const [filteredRows, setFilteredRows] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
   const [resuming, setResuming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Invoice | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -56,7 +59,12 @@ export function HeldBillsPage() {
     setLoading(true);
     services.invoices
       .getHeldBills()
-      .then((r) => live && setRows(r))
+      .then((r) => {
+        if (live) {
+          setRows(r);
+          setFilteredRows(r);
+        }
+      })
       .catch((e) => {
         if (live) {
           fail(e);
@@ -70,6 +78,23 @@ export function HeldBillsPage() {
   }, [reloadKey, fail]);
 
   useEffect(() => load(), [load, version]);
+
+  // Search filter
+  useEffect(() => {
+    if (!search.trim()) {
+      setFilteredRows(rows);
+      return;
+    }
+    const term = search.toLowerCase();
+    setFilteredRows(
+      rows.filter(
+        (r) =>
+          r.customerName?.toLowerCase().includes(term) ||
+          r.cashierName?.toLowerCase().includes(term) ||
+          r.terminalName?.toLowerCase().includes(term),
+      ),
+    );
+  }, [search, rows]);
 
   const resume = async (inv: Invoice) => {
     setResuming(inv.id);
@@ -110,6 +135,16 @@ export function HeldBillsPage() {
         accessorKey: 'customerName',
         header: 'Customer',
         cell: ({ row }) => row.original.customerName ?? 'Walk-in',
+      },
+      {
+        accessorKey: 'cashierName',
+        header: 'Cashier',
+        cell: ({ row }) => row.original.cashierName ?? '—',
+      },
+      {
+        accessorKey: 'terminalName',
+        header: 'Terminal',
+        cell: ({ row }) => row.original.terminalName ?? '—',
       },
       {
         id: 'items',
@@ -177,12 +212,21 @@ export function HeldBillsPage() {
         description="Bills parked with Hold Bill on the POS screen. Resume one to continue billing."
       />
 
+      <div className="mb-4">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by customer, cashier, or terminal…"
+          className="w-72"
+        />
+      </div>
+
       <DataTable
         columns={columns}
-        data={rows}
+        data={filteredRows}
         loading={loading}
         emptyTitle="No held bills"
-        emptyDescription="Use Hold Bill (Ctrl+H) on the POS screen to park a bill here."
+        emptyDescription={search ? 'No matching held bills found.' : 'Use Hold Bill (Ctrl+H) on the POS screen to park a bill here.'}
         getRowId={(r) => r.id}
         error={error}
         onRetry={retry}

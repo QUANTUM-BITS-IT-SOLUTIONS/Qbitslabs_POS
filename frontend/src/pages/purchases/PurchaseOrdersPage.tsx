@@ -38,7 +38,8 @@ type BadgeVariant = NonNullable<BadgeProps['variant']>;
 
 const PO_STATUS: Record<PoStatus, { label: string; variant: BadgeVariant }> = {
   draft: { label: 'Draft', variant: 'secondary' },
-  sent: { label: 'Sent', variant: 'info' },
+  pending: { label: 'Pending', variant: 'info' },
+  approved: { label: 'Approved', variant: 'success' },
   partial: { label: 'Partial', variant: 'warning' },
   received: { label: 'Received', variant: 'success' },
   cancelled: { label: 'Cancelled', variant: 'destructive' },
@@ -47,7 +48,8 @@ const PO_STATUS: Record<PoStatus, { label: string; variant: BadgeVariant }> = {
 const STATUS_TABS: { value: string; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'draft', label: 'Draft' },
-  { value: 'sent', label: 'Sent' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
   { value: 'partial', label: 'Partial' },
   { value: 'received', label: 'Received' },
   { value: 'cancelled', label: 'Cancelled' },
@@ -177,7 +179,7 @@ export function PurchaseOrdersPage() {
 
   const canReceive =
     selected !== null &&
-    (selected.status === 'draft' || selected.status === 'sent' || selected.status === 'partial');
+    (selected.status === 'draft' || selected.status === 'pending' || selected.status === 'approved' || selected.status === 'partial');
 
   return (
     <div className="page-container">
@@ -414,6 +416,7 @@ function NewPurchaseOrderDialog({
         lines: poLines,
         subtotal: Math.round(totals.subtotal * 100) / 100,
         taxTotal: Math.round(totals.tax * 100) / 100,
+        discountTotal: 0,
         grandTotal: Math.round(totals.grand * 100) / 100,
       });
       toast.success('Purchase order created', 'The new PO has been saved as a draft.');

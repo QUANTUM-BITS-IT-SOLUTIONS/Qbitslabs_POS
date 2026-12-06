@@ -102,6 +102,13 @@ export function SuppliersPage() {
         ),
       },
       {
+        accessorKey: 'totalOrders',
+        header: () => <span className="block text-right">Orders</span>,
+        cell: ({ row }) => (
+          <span className="block text-right tabular-nums">{row.original.totalOrders || 0}</span>
+        ),
+      },
+      {
         accessorKey: 'outstandingBalance',
         header: () => <span className="block text-right">Payable</span>,
         cell: ({ row }) => (
@@ -200,10 +207,13 @@ export function SupplierFormDialog({
 }) {
   const [form, setForm] = useState({
     name: '',
+    contactPerson: '',
     phone: '',
     email: '',
     address: '',
     gstin: '',
+    paymentTerms: '',
+    creditLimit: 0,
     notes: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -211,7 +221,7 @@ export function SupplierFormDialog({
 
   useEffect(() => {
     if (open) {
-      setForm({ name: '', phone: '', email: '', address: '', gstin: '', notes: '' });
+      setForm({ name: '', contactPerson: '', phone: '', email: '', address: '', gstin: '', paymentTerms: '', creditLimit: 0, notes: '' });
       setErrors({});
     }
   }, [open]);
@@ -229,10 +239,13 @@ export function SupplierFormDialog({
     try {
       await services.suppliers.create({
         name: form.name.trim(),
+        contactPerson: form.contactPerson.trim() || undefined,
         phone: form.phone.trim(),
         email: form.email.trim() || undefined,
         address: form.address.trim() || undefined,
         gstin: form.gstin.trim() || undefined,
+        paymentTerms: form.paymentTerms.trim() || undefined,
+        creditLimit: form.creditLimit,
         notes: form.notes.trim() || undefined,
         status: 'active',
       });
@@ -265,6 +278,15 @@ export function SupplierFormDialog({
             {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
           </div>
           <div className="space-y-1.5">
+            <Label htmlFor="sup-contact">Contact Person</Label>
+            <Input
+              id="sup-contact"
+              value={form.contactPerson}
+              onChange={set('contactPerson')}
+              placeholder="Contact name"
+            />
+          </div>
+          <div className="space-y-1.5">
             <Label htmlFor="sup-phone">Phone *</Label>
             <Input
               id="sup-phone"
@@ -277,6 +299,28 @@ export function SupplierFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="sup-email">Email</Label>
             <Input id="sup-email" type="email" value={form.email} onChange={set('email')} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sup-terms">Payment Terms</Label>
+            <Input
+              id="sup-terms"
+              value={form.paymentTerms}
+              onChange={set('paymentTerms')}
+              placeholder="e.g. Net 30, COD"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sup-credit-limit">Credit Limit</Label>
+            <Input
+              id="sup-credit-limit"
+              type="number"
+              min={0}
+              step="any"
+              value={form.creditLimit}
+              onChange={(e) => setForm((f) => ({ ...f, creditLimit: Number(e.target.value) }))}
+              placeholder="0.00"
+              className="tabular-nums"
+            />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="sup-address">Address</Label>

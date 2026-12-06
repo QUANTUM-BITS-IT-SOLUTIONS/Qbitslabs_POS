@@ -6,22 +6,32 @@ import { useDataStore } from '@/stores/dataStore';
 export const API_URL: string | undefined = import.meta.env.VITE_API_URL;
 export const API_ENABLED = Boolean(API_URL);
 
-const TOKEN_KEY = 'reynav.accessToken';
-const REFRESH_KEY = 'reynav.refreshToken';
+// SECURITY: Tokens are now stored in memory only, not localStorage
+// This prevents XSS attacks from accessing tokens
+// In production, tokens should be set as HTTP-only cookies by the backend
+
+let accessToken: string | null = null;
+let refreshToken: string | null = null;
+let csrfToken: string | null = null;
 
 export function getAccessToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return accessToken;
 }
 export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_KEY);
+  return refreshToken;
 }
-export function setTokens(access: string, refresh: string) {
-  localStorage.setItem(TOKEN_KEY, access);
-  localStorage.setItem(REFRESH_KEY, refresh);
+export function getCsrfToken(): string | null {
+  return csrfToken;
+}
+export function setTokens(access: string, refresh: string, csrf?: string) {
+  accessToken = access;
+  refreshToken = refresh;
+  if (csrf) csrfToken = csrf;
 }
 export function clearTokens() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(REFRESH_KEY);
+  accessToken = null;
+  refreshToken = null;
+  csrfToken = null;
 }
 
 export class ApiError extends Error {
@@ -71,6 +81,12 @@ async function request<T>(
   };
   const token = getAccessToken();
   if (token) headers.Authorization = `Bearer ${token}`;
+  
+  // Add CSRF token for state-changing requests
+  const csrf = getCsrfToken();
+  if (csrf && options.method && options.method !== 'GET') {
+    headers['X-CSRF-Token'] = csrf;
+  }
 
   const res = await fetch(`${API_URL}${path}`, { ...options, headers });
 

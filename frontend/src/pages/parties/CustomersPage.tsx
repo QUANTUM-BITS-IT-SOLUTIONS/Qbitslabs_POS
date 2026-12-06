@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import type { Customer } from '@/shared';
+import { Plus, AlertTriangle } from 'lucide-react';
+import type { Customer, CustomerGroup } from '@/shared';
 import { services } from '@/services';
 import { useDataVersion } from '@/stores/dataStore';
 import { toast } from '@/stores/uiStore';
@@ -223,16 +223,46 @@ export function CustomerFormDialog({
     address: '',
     gstin: '',
     notes: '',
+    group: 'regular' as CustomerGroup,
+    creditLimit: 0,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [checkingPhone, setCheckingPhone] = useState(false);
+  const [phoneWarning, setPhoneWarning] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setForm({ name: '', phone: '', email: '', address: '', gstin: '', notes: '' });
+      setForm({ name: '', phone: '', email: '', address: '', gstin: '', notes: '', group: 'regular', creditLimit: 0 });
       setErrors({});
+      setPhoneWarning(null);
     }
   }, [open]);
+
+  // Check for duplicate phone number
+  useEffect(() => {
+    if (!form.phone || form.phone.length < 3) {
+      setPhoneWarning(null);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setCheckingPhone(true);
+      try {
+        const existing = await services.customers.list({ search: form.phone, page: 1 });
+        const match = existing.items.find((c) => c.phone === form.phone);
+        if (match) {
+          setPhoneWarning(`A customer with this phone number already exists: ${match.name} (${match.customerCode})`);
+        } else {
+          setPhoneWarning(null);
+        }
+      } catch {
+        // Ignore check errors
+      } finally {
+        setCheckingPhone(false);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [form.phone]);
 
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -241,6 +271,7 @@ export function CustomerFormDialog({
     const errs: Record<string, string> = {};
     if (!form.name.trim()) errs.name = 'Name is required';
     if (!form.phone.trim()) errs.phone = 'Phone is required';
+    if (phoneWarning) errs.phone = 'Duplicate phone number';
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
     setSaving(true);
@@ -252,6 +283,8 @@ export function CustomerFormDialog({
         address: form.address.trim() || undefined,
         gstin: form.gstin.trim() || undefined,
         notes: form.notes.trim() || undefined,
+        group: form.group,
+        creditLimit: form.creditLimit,
         status: 'active',
       });
       toast.success('Customer added', `${form.name.trim()} was added to the directory.`);
@@ -291,10 +324,38 @@ export function CustomerFormDialog({
               placeholder="98xxx xxxxx"
             />
             {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
+            {phoneWarning && (
+              <p className="flex items-center gap-1 text-xs text-warning">
+                <AlertTriangle className="h-3 w-3" /> {phoneWarning}
+              </p>
+            )}
+            {checkingPhone && <p className="text-xs text-muted-foreground">Checking...</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="cust-email">Email</Label>
             <Input id="cust-email" type="email" value={form.email} onChange={set('email')} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="cust-group">Customer Group</Label>
+            <Input
+              id="cust-group"
+              value={form.group}
+              onChange={(e) => setForm((f) => ({ ...f, group: e.target.value as CustomerGroup }))}
+              placeholder="regular"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="cust-credit-limit">Credit Limit</Label>
+            <Input
+              id="cust-credit-limit"
+              type="number"
+              min={0}
+              step="any"
+              value={form.creditLimit}
+              onChange={(e) => setForm((f) => ({ ...f, creditLimit: Number(e.target.value) }))}
+              placeholder="0.00"
+              className="tabular-nums"
+            />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="cust-address">Address</Label>
