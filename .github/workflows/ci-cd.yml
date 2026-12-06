@@ -11,6 +11,10 @@ on:
   schedule:
     - cron: '0 2 * * *' # Daily at 2 AM
 
+permissions:
+  contents: read
+  security-events: write
+
 env:
   NODE_VERSION: '18'
   PYTHON_VERSION: '3.11'
@@ -91,7 +95,7 @@ jobs:
           output: 'trivy-results.sarif'
           
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v2
+        uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: 'trivy-results.sarif'
 
