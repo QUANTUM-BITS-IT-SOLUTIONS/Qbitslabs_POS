@@ -1,4 +1,30 @@
-// Database transaction tests for data integrity
+/**
+ * Database Transaction Tests for Data Integrity
+ * 
+ * This file contains database-focused tests to verify that database operations
+ * maintain data integrity, handle transactions correctly, and prevent data
+ * corruption. These tests are critical for ensuring the reliability of
+ * persistent data storage.
+ * 
+ * Test Structure:
+ * - Stock Transaction Tests: Concurrent reservations, overselling prevention, TTL expiration
+ * - Payment Transaction Tests: Concurrent requests, failure/retry handling, refunds
+ * - Refund Transaction Tests: Validation, multiple refunds, exceeding original payment
+ * - Day Closing Transaction Tests: Concurrent attempts, expiration, completion
+ * - Optimistic Locking Tests: Concurrent updates, version conflicts
+ * - Data Integrity Tests: Referential integrity, transaction rollback, partial failure
+ * 
+ * Key Database Concepts Tested:
+ * - Transaction atomicity: All operations in a transaction succeed or fail together
+ * - Consistency: Database remains in a valid state after transactions
+ * - Isolation: Concurrent transactions don't interfere with each other
+ * - Durability: Committed transactions persist even after system failures
+ * - Time-based expiration: TTL-based cleanup of expired data
+ * - Version-based concurrency: Optimistic locking with version numbers
+ * 
+ * These tests ensure that the database layer maintains ACID properties and
+ * handles edge cases correctly.
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getStockReservationManager, initializeStockReservationManager, destroyStockReservationManager } from '@/lib/stockReservation';

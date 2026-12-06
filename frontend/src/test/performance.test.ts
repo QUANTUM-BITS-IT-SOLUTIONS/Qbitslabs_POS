@@ -1,4 +1,30 @@
-// Performance tests for load testing and benchmarking
+/**
+ * Performance Tests for Load Testing and Benchmarking
+ * 
+ * This file contains performance-focused tests to verify that the POS system
+ * can handle high loads and meets performance requirements. These tests measure
+ * response times, memory usage, and system behavior under stress.
+ * 
+ * Test Structure:
+ * - API Response Time Tests: Response time measurement, slow response detection
+ * - Database Query Time Tests: Query time monitoring, slow query alerts
+ * - Stock Reservation Performance Tests: High-volume reservations, concurrent efficiency
+ * - Payment Processing Performance Tests: High-volume payments, concurrent requests
+ * - Memory Usage Tests: Memory leak detection, large dataset handling
+ * - Load Testing: Sustained load, burst load scenarios
+ * - Performance Metrics Collection: Metric storage, statistics calculation, filtering
+ * 
+ * Performance Thresholds:
+ * - Stock reservations: <5 seconds for 100 concurrent operations
+ * - Payment processing: <5 seconds for 100 concurrent operations
+ * - Concurrent payments: <1 second for 10 concurrent requests
+ * - Memory increase: <100MB for 1000 operations
+ * - Large datasets: <10 seconds for 100 operations across 100 products
+ * - Sustained load: 5 seconds of continuous operations
+ * - Burst load: <10 seconds for 500 concurrent operations
+ * 
+ * These tests ensure the system performs acceptably under expected and peak loads.
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getPerformanceMonitor, initializePerformanceMonitor, destroyPerformanceMonitor, recordMetric, recordApiResponseTime, recordDatabaseQueryTime } from '@/lib/performanceMonitor';

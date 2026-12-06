@@ -1,4 +1,30 @@
-// Unit tests for all security and reliability modules
+/**
+ * Unit Tests for Security and Reliability Modules
+ * 
+ * This file contains comprehensive unit tests for individual components of the POS system.
+ * Each test suite focuses on a specific manager/module and tests its functionality in isolation.
+ * 
+ * Test Structure:
+ * - Session Manager Tests: Session lifecycle and management
+ * - MFA Manager Tests: Multi-factor authentication setup and verification
+ * - Secret Manager Tests: Secret storage, caching, and rotation
+ * - Idempotency Manager Tests: Unique key generation and status tracking
+ * - Offline Queue Tests: Request queuing and offline mode handling
+ * - Optimistic Lock Tests: Version conflict detection and management
+ * - Stock Reservation Tests: Stock reservation, overselling prevention
+ * - Payment Idempotency Tests: Duplicate payment prevention
+ * - Refund Validation Tests: Refund amount validation and processing
+ * - Day Closing Lock Tests: Lock acquisition and duplicate prevention
+ * - Tenant Isolation Tests: Cross-tenant access prevention
+ * - Store Isolation Tests: Cross-store access prevention
+ * - Terminal Isolation Tests: Cross-terminal access prevention
+ * - Role Escalation Prevention Tests: Role hierarchy enforcement
+ * - Authorization Tests: Permission-based access control
+ * - Audit Logging Tests: Event logging and security tracking
+ * 
+ * All managers are initialized before each test and destroyed after each test
+ * to ensure test isolation and prevent state leakage between tests.
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getSessionManager, initializeSessionManager, destroySessionManager } from '@/lib/sessionManager';

@@ -1,4 +1,29 @@
-// Concurrency testing for multi-terminal scenarios
+/**
+ * Concurrency Testing for Multi-Terminal Scenarios
+ * 
+ * This file contains concurrency-focused tests to verify that the POS system
+ * handles simultaneous operations correctly without data corruption or
+ * inconsistencies. These tests simulate real-world scenarios where multiple
+ * terminals or users interact with the system at the same time.
+ * 
+ * Test Structure:
+ * - Two-Terminal Concurrency: Overselling prevention with concurrent sales
+ * - Multi-Store Concurrency: Concurrent operations across different stores
+ * - Optimistic Locking Concurrency: Concurrent updates with version conflicts
+ * - Race Condition Tests: Stock reservation races, payment processing races
+ * - Deadlock Prevention: Complex concurrent operations that could cause deadlocks
+ * - Consistency Tests: Data consistency across concurrent sales
+ * 
+ * Key Scenarios Tested:
+ * - Multiple terminals trying to reserve the same stock simultaneously
+ * - Concurrent updates to the same entity with optimistic locking
+ * - Race conditions in payment processing with idempotency keys
+ * - Complex cross-resource operations that could deadlock
+ * - Multi-terminal sales with stock reservation and payment processing
+ * 
+ * These tests ensure that the system maintains data integrity and consistency
+ * under concurrent load, which is critical for a multi-terminal POS system.
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getStockReservationManager, initializeStockReservationManager, destroyStockReservationManager } from '@/lib/stockReservation';

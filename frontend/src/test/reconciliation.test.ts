@@ -1,4 +1,30 @@
-// Financial reconciliation tests for day closing and cash management
+/**
+ * Financial Reconciliation Tests for Day Closing and Cash Management
+ * 
+ * This file contains reconciliation-focused tests to verify that financial
+ * data is accurately accounted for and auditable. These tests ensure that
+ * the system can reconcile cash, payments, refunds, and expenses correctly.
+ * 
+ * Test Structure:
+ * - Day Closing Reconciliation: Cash sales reconciliation, discrepancy handling, refunds
+ * - Expense Reconciliation: Expense calculation, approval workflow
+ * - Payment Method Reconciliation: Different payment methods, split payments
+ * - Audit Trail Reconciliation: Complete audit trail, transaction tracking
+ * - Reconciliation Edge Cases: Zero amounts, negative amounts, large amounts, currency conversion
+ * 
+ * Key Reconciliation Concepts Tested:
+ * - Expected vs actual cash calculation
+ * - Discrepancy detection and handling
+ * - Refund impact on reconciliation
+ * - Expense approval workflow
+ * - Multi-payment method reconciliation
+ * - Split payment handling
+ * - Audit trail completeness
+ * - Edge case handling (zero, negative, large amounts, currency conversion)
+ * 
+ * These tests ensure that financial data is accurate, traceable, and that
+ * discrepancies are properly detected and handled during day closing.
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getPaymentIdempotencyManager, initializePaymentIdempotencyManager, destroyPaymentIdempotencyManager } from '@/lib/paymentIdempotency';

@@ -1,4 +1,26 @@
-// Backend integration tests for critical business logic
+/**
+ * Backend Integration Tests for Critical Business Logic
+ * 
+ * This file contains integration tests that verify how different components
+ * of the POS system interact with each other. Unlike unit tests which test
+ * components in isolation, integration tests verify the combined functionality.
+ * 
+ * Test Structure:
+ * - Idempotency Tests: Duplicate transaction prevention
+ * - Stock Reservation Tests: Full reservation lifecycle with commit/release
+ * - Payment Idempotency Tests: Payment processing with idempotency and refunds
+ * - Refund Validation Tests: Refund validation with multiple partial refunds
+ * - Day Closing Lock Tests: Lock lifecycle with completion
+ * - Tenant Isolation Tests: Multi-level isolation (tenant, store, terminal)
+ * - Store Isolation Tests: Store-level access control with admin overrides
+ * - Terminal Isolation Tests: Terminal-level access control
+ * - Role Escalation Prevention Tests: Role assignment within hierarchy
+ * - Authorization Tests: Wildcard pattern permissions
+ * - Audit Logging Tests: Event logging with statistics tracking
+ * 
+ * These tests ensure that the components work correctly when used together
+ * and that business logic flows as expected across the system.
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getIdempotencyManager, initializeIdempotencyManager, destroyIdempotencyManager } from '@/lib/idempotency';

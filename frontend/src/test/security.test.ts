@@ -1,4 +1,29 @@
-// Security tests for authentication, authorization, and data protection
+/**
+ * Security Tests for Authentication, Authorization, and Data Protection
+ * 
+ * This file contains security-focused tests to verify that the POS system
+ * is protected against common vulnerabilities and implements proper security
+ * controls. These tests are critical for ensuring the system meets security
+ * standards and protects sensitive data.
+ * 
+ * Test Structure:
+ * - Authentication Security Tests: Session timeout, MFA verification, backup codes
+ * - Secret Management Security Tests: Secure storage, exposure prevention, rotation
+ * - Tenant Isolation Security Tests: Cross-tenant access prevention, context manipulation
+ * - Store Isolation Security Tests: Cross-store access prevention, permission enforcement
+ * - Terminal Isolation Security Tests: Cross-terminal access prevention, restrictions
+ * - Role Escalation Prevention Tests: Unauthorized escalation, hierarchy enforcement
+ * - Authorization Security Tests: Rule enforcement, wildcard security, escalation prevention
+ * - Audit Logging Security Tests: Security event logging, tamper prevention, integrity
+ * - Database Security Tests: SSL/TLS verification, authentication checks
+ * - File Storage Security Tests: Encryption verification, access control
+ * - Input Validation Security Tests: User input validation, SQL injection, XSS prevention
+ * - Rate Limiting Security Tests: Request rate enforcement
+ * - Data Encryption Security Tests: Sensitive data encryption, key rotation
+ * 
+ * These tests verify that security controls are properly implemented and that
+ * the system is resistant to common attack vectors.
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getSessionManager, initializeSessionManager, destroySessionManager } from '@/lib/sessionManager';

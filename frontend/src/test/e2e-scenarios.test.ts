@@ -1,4 +1,29 @@
-// Mandatory E2E scenarios for critical business workflows
+/**
+ * Mandatory End-to-End Scenarios for Critical Business Workflows
+ * 
+ * This file contains end-to-end scenario tests that simulate complete user
+ * workflows from start to finish. These tests integrate multiple components
+ * and verify that the system works correctly for real-world use cases.
+ * 
+ * Test Structure:
+ * - Scenario A — Purchase to Sale: Supplier creation, inventory purchase, stock receipt
+ * - Scenario B — Customer Credit: Customer creation, credit sale, ledger verification, partial payment
+ * - Scenario C — Return: Sale completion, item return, refund validation, inventory restoration
+ * - Scenario D — Two-Terminal Concurrency: Overselling prevention with concurrent sales
+ * - Scenario E — Day Closing: Shift opening, sales recording, expenses, collections, reconciliation
+ * - Cross-Scenario Integration: Complex multi-step workflows combining all features
+ * 
+ * Key Business Workflows Tested:
+ * - Complete sales lifecycle from inventory to payment
+ * - Customer credit management with ledger tracking
+ * - Return processing with refund and inventory restoration
+ * - Multi-terminal concurrent operations
+ * - Day closing with full reconciliation
+ * - Complex workflows spanning multiple business processes
+ * 
+ * These scenarios represent the most critical user journeys in the POS system
+ * and ensure that all components work together correctly to support business operations.
+ */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getStockReservationManager, initializeStockReservationManager, destroyStockReservationManager } from '@/lib/stockReservation';

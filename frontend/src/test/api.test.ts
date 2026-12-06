@@ -1,4 +1,33 @@
-// API tests for critical endpoints and functionality
+/**
+ * API Tests for Critical Endpoints and Functionality
+ * 
+ * This file contains API-focused tests to verify that the REST API endpoints
+ * function correctly, handle errors appropriately, and maintain proper security.
+ * These tests use mocked fetch calls to simulate API responses without making
+ * actual network requests.
+ * 
+ * Test Structure:
+ * - Authentication Tests: Login success/failure, token management
+ * - Sales API Tests: Sale creation, listing, idempotency
+ * - Inventory API Tests: Level retrieval, adjustment
+ * - Customer API Tests: Creation, ledger retrieval
+ * - Payment API Tests: Processing, failure handling
+ * - Return API Tests: Processing, limit validation
+ * - Day Closing API Tests: Closing process, duplicate prevention
+ * - Error Handling Tests: Network errors, 404, 500 errors
+ * - Token Management Tests: Storage, retrieval, clearing, auth headers
+ * 
+ * Key API Concepts Tested:
+ * - Authentication flow with access/refresh tokens
+ * - CRUD operations for core entities (sales, inventory, customers)
+ * - Idempotency key handling for duplicate prevention
+ * - Error response handling and propagation
+ * - Authorization header inclusion in requests
+ * - Token storage and management
+ * 
+ * These tests ensure that the API layer provides a reliable interface for
+ * the frontend and handles edge cases appropriately.
+ */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { api, ApiError, setTokens, clearTokens, getAccessToken } from '@/lib/api';
